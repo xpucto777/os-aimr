@@ -1,0 +1,20 @@
+<form>
+    <field>
+        <id>aimr.schedules.overlap_policy</id>
+        <label>Default Overlap Policy</label>
+        <type>dropdown</type>
+        <help>Controls what happens when a scheduled task is due while its previous run is still active. Skip (recommended) drops the overdue tick so jobs never pile up; Coalesce collapses multiple missed ticks into a single catch-up run; Queue One allows at most one queued follow-up run. Default: skip.</help>
+    </field>
+    <field>
+        <id>aimr.schedules.max_runtime_sec</id>
+        <label>Max Task Runtime (seconds)</label>
+        <type>text</type>
+        <help>Soft upper bound on runtime for each scheduled analysis task before safeguards log/flag an overrun. Keep between 60 and 300 seconds on small appliances or single-GPU LAN Ollama hosts. Valid range: 10–3600 (default: 120).</help>
+    </field>
+    <field>
+        <id>aimr.schedules.quiet_hours</id>
+        <label>Quiet Hours (optional)</label>
+        <type>text</type>
+        <help>Optional HH:MM-HH:MM window (24-hour UTC, e.g. 23:00-06:00) during which non-critical scheduled notifications may be deferred. Immediate deterministic critical alerts always bypass quiet hours. Leave blank to disable.</help>
+    </field>
+</form>

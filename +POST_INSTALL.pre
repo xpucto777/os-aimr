@@ -1,0 +1,34 @@
+#!/bin/sh
+set -e
+
+alloc_sys_id() {
+    if ! pw groupshow -g 978 >/dev/null 2>&1 && ! pw usershow -u 978 >/dev/null 2>&1; then
+        echo 978
+        return 0
+    fi
+    i=900
+    while [ "$i" -le 999 ]; do
+        if ! pw groupshow -g "$i" >/dev/null 2>&1 && ! pw usershow -u "$i" >/dev/null 2>&1; then
+            echo "$i"
+            return 0
+        fi
+        i=$((i + 1))
+    done
+    echo 978
+}
+
+if pw usershow _aimr >/dev/null 2>&1; then
+    CUR_UID=$(id -u _aimr)
+    CUR_GID=$(id -g _aimr)
+    if [ "$CUR_UID" -ge 2000 ] || [ "$CUR_GID" -ge 2000 ]; then
+        TARGET_ID=$(alloc_sys_id)
+        pw groupmod -n _aimr -g "${TARGET_ID}" || true
+        pw usermod -n _aimr -u "${TARGET_ID}" -g "${TARGET_ID}" || true
+    fi
+else
+    TARGET_ID=$(alloc_sys_id)
+    if ! pw groupshow _aimr >/dev/null 2>&1; then
+        pw groupadd -n _aimr -g "${TARGET_ID}"
+    fi
+    pw useradd -n _aimr -u "${TARGET_ID}" -g _aimr -d /nonexistent -s /usr/sbin/nologin -c "OPNsense AI Log Intelligence"
+fi

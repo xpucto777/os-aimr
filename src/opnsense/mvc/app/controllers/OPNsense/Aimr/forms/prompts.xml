@@ -1,0 +1,44 @@
+<form>
+    <field>
+        <id>aimr.prompts.environment_context</id>
+        <label>Local Environment &amp; Network Context</label>
+        <type>textbox</type>
+        <help>Optional notes shared across all analysis profiles (e.g. trusted admin/backup IPs, VLAN subnets, expected services, or known benign traffic) to reduce false positives. Keep concise on small local models to preserve token budget (max 8,000 chars).</help>
+    </field>
+    <field>
+        <id>aimr.prompts.system_prompt</id>
+        <label>System Log Analysis Prompt</label>
+        <type>textbox</type>
+        <help>Runs during System Report cycles covering system, kernel, Unbound DNS, DHCP/Kea, gateway, and configd logs. Focus on crashes, daemon restarts, DNS errors, gateway flaps, and storage warnings. If left blank, the built-in default is used (max 8,000 chars).</help>
+    </field>
+    <field>
+        <id>aimr.prompts.security_prompt</id>
+        <label>Network Security Analysis Prompt</label>
+        <type>textbox</type>
+        <help>Runs during Security Report cycles covering firewall filter, audit/authentication, Suricata IDS/IPS, and VPN logs. Focus on brute-force bursts, scans, lateral movement, and high-severity IDS alerts. Larger prompts reduce available log context on small local Ollama models (max 8,000 chars).</help>
+    </field>
+    <field>
+        <id>aimr.prompts.nginx_prompt</id>
+        <label>Nginx Log Analysis Prompt</label>
+        <type>textbox</type>
+        <help>Runs when analyzing Nginx reverse-proxy logs. Focus on HTTP 4xx/5xx spikes, path traversal, SQLi/XSS probes, automated scanners, and upstream errors. If left blank, the built-in default is used (max 8,000 chars).</help>
+    </field>
+    <field>
+        <id>aimr.prompts.summary_prompt</id>
+        <label>Summary &amp; Trend Rollup Prompt</label>
+        <type>textbox</type>
+        <help>Runs for combined summary, daily, and weekly trend rollups across system and security logs. Keep instructions concise so the model has room to synthesize findings within Max Context Bytes (max 8,000 chars).</help>
+    </field>
+    <field>
+        <id>aimr.prompts.recommendation_prompt</id>
+        <label>Historical Remediation Recommendation Prompt</label>
+        <type>textbox</type>
+        <help>Runs when reviewing prior reports ONLY (never live raw logs, never auto-executes actions) to produce evidence-backed, human-review-only remediation guidance including benefits, risks, and manual validation steps (max 8,000 chars).</help>
+    </field>
+    <field>
+        <id>aimr.prompts.critical_alert_prompt</id>
+        <label>Critical Alert Enrichment Prompt</label>
+        <type>textbox</type>
+        <help>Runs optionally on immediate deterministic critical alerts to add a short plain-language explanation and 1-3 read-only investigation steps. Keep very concise so alerts stay fast and low-latency (max 8,000 chars).</help>
+    </field>
+</form>

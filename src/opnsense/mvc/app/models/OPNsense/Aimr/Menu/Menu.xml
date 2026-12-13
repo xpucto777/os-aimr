@@ -1,0 +1,9 @@
+<menu>
+    <Services>
+        <Aimr VisibleName="AI Monitoring and Reporting" cssClass="fa fa-shield fa-fw">
+            <Dashboard url="/ui/aimr/index/index" order="10"/>
+            <Reports url="/ui/aimr/index/reports" order="20"/>
+            <Settings VisibleName="Configuration Settings" url="/ui/aimr/index/settings" order="30"/>
+        </Aimr>
+    </Services>
+</menu>

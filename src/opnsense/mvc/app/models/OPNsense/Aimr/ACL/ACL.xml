@@ -1,0 +1,12 @@
+<acl>
+    <page-services-aimr>
+        <name>WebCfg - Services: AI Monitoring and Reporting</name>
+        <description>Allow access to Services: AI Monitoring and Reporting (strictly read-only monitoring).</description>
+        <patterns>
+            <pattern>ui/aimr/*</pattern>
+            <pattern>api/aimr/service/*</pattern>
+            <pattern>api/aimr/settings/*</pattern>
+            <pattern>api/aimr/reports/*</pattern>
+        </patterns>
+    </page-services-aimr>
+</acl>

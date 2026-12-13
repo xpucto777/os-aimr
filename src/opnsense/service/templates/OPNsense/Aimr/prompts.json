@@ -1,0 +1,10 @@
+{% set p = OPNsense.Aimr.prompts if helpers.exists('OPNsense.Aimr.prompts') else {} %}
+{
+  "environment_context": {{ (p.environment_context|default(''))|tojson }},
+  "system_prompt": {{ (p.system_prompt|default(''))|tojson }},
+  "security_prompt": {{ (p.security_prompt|default(''))|tojson }},
+  "nginx_prompt": {{ (p.nginx_prompt|default(''))|tojson }},
+  "summary_prompt": {{ (p.summary_prompt|default(''))|tojson }},
+  "recommendation_prompt": {{ (p.recommendation_prompt|default(''))|tojson }},
+  "critical_alert_prompt": {{ (p.critical_alert_prompt|default(''))|tojson }}
+}

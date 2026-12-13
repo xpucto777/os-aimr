@@ -1,0 +1,46 @@
+#!/bin/sh
+
+# PROVIDE: aimr
+# REQUIRE: DAEMON syslog_ng
+# BEFORE: LOGIN
+# KEYWORD: shutdown
+
+. /etc/rc.subr
+
+name="aimr"
+rcvar="aimr_enable"
+
+load_rc_config "${name}"
+
+: "${aimr_enable:=NO}"
+: "${aimr_daemon_user:=_aimr}"
+: "${aimr_config:=/usr/local/etc/aimr/aimr.conf}"
+: "${aimr_pidfile:=/var/db/aimr/aimr.pid}"
+
+pidfile="${aimr_pidfile}"
+procname="/usr/local/bin/python3"
+command="/usr/sbin/daemon"
+command_args="-f -u ${aimr_daemon_user} -p ${pidfile} -t aimr -o /var/db/aimr/daemon.log /usr/local/bin/python3 /usr/local/opnsense/scripts/OPNsense/Aimr/aimrd.py --config ${aimr_config}"
+start_precmd="aimr_prestart"
+
+aimr_prestart()
+{
+    mkdir -p /var/db/aimr /var/log/aimr
+    for cat in system security nginx summary recommendations alerts archive; do
+        mkdir -p "/var/log/aimr/${cat}"
+    done
+    chown -R "${aimr_daemon_user}:${aimr_daemon_user}" /var/db/aimr
+    chmod 0750 /var/db/aimr
+    touch "${pidfile}" /var/db/aimr/daemon.log
+    chown "${aimr_daemon_user}:${aimr_daemon_user}" "${pidfile}" /var/db/aimr/daemon.log
+    chmod 0640 "${pidfile}" /var/db/aimr/daemon.log
+    for cat in system security nginx summary recommendations alerts archive; do
+        chown -R "${aimr_daemon_user}:${aimr_daemon_user}" "/var/log/aimr/${cat}"
+        chmod 0750 "/var/log/aimr/${cat}"
+    done
+    mkdir -p /var/log/aimr/sources
+    chown root:"${aimr_daemon_user}" /var/log/aimr/sources
+    chmod 0750 /var/log/aimr/sources
+}
+
+run_rc_command "$1"

@@ -1,0 +1,44 @@
+<form>
+    <field>
+        <id>aimr.llm.provider</id>
+        <label>Provider Type</label>
+        <type>dropdown</type>
+        <help>Select the LLM backend adapter (all enforce strict JSON output with zero tool/function calling). Use ollama for local/LAN Ollama, openai_compat for OpenAI, Alibaba/Qwen, DeepSeek, Mistral, xAI, or a LAN Integration Relay, gemini for Google Gemini REST, or anthropic for Claude Messages API.</help>
+    </field>
+    <field>
+        <id>aimr.llm.base_url</id>
+        <label>Provider Base URL</label>
+        <type>text</type>
+        <help>Base HTTP(S) endpoint for the selected provider. Examples: http://192.168.1.50:11434 (LAN Ollama), https://api.openai.com (OpenAI), https://generativelanguage.googleapis.com (Gemini), https://api.anthropic.com (Anthropic). Prerequisite: set Egress Mode to lan_only (RFC1918 IP) or restricted_external and add the exact origin to Allowed Endpoints.</help>
+    </field>
+    <field>
+        <id>aimr.llm.model</id>
+        <label>Model Name</label>
+        <type>text</type>
+        <help>Exact model identifier served by the provider. Examples: qwen2.5:7b or llama3.1:8b (Ollama), gpt-4o-mini (OpenAI), gemini-2.5-flash (Gemini), claude-sonnet-4-20250514 (Anthropic). Default: qwen2.5:7b.</help>
+    </field>
+    <field>
+        <id>aimr.llm.api_key</id>
+        <label>API Key (masked, stored in secrets.env)</label>
+        <type>password</type>
+        <help>Optional API key for cloud providers or authenticated relays (leave blank for unauthenticated LAN Ollama). Stored only in /usr/local/etc/aimr/secrets.env (0640 root:_aimr), masked as ******** on reload, and never written into reports or logs.</help>
+    </field>
+    <field>
+        <id>aimr.llm.temperature</id>
+        <label>Temperature</label>
+        <type>text</type>
+        <help>Sampling randomness for LLM responses. Use 0.0–0.2 for deterministic, repeatable security log analysis and reliable strict-JSON output. Valid range: 0.0–2.0 (default: 0.1).</help>
+    </field>
+    <field>
+        <id>aimr.llm.max_tokens</id>
+        <label>Max Output Tokens</label>
+        <type>text</type>
+        <help>Upper bound on tokens generated per analysis response. Recommended: 512–2048 so structured JSON fits comfortably within the 64 KB schema limit. Valid range: 64–8192 (default: 1024).</help>
+    </field>
+    <field>
+        <id>aimr.llm.timeout_seconds</id>
+        <label>Timeout (seconds)</label>
+        <type>text</type>
+        <help>Maximum wait time per LLM HTTP request before falling back to deterministic reporting. Increase to 60–120 for large local models on busy hardware. Valid range: 3–300 (default: 30).</help>
+    </field>
+</form>
