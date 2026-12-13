@@ -10,23 +10,24 @@ import signal
 import sys
 import tempfile
 import threading
-import time
 from datetime import datetime, timezone
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
-# Support both direct script execution and package import.
 if __package__ in (None, ""):
     import config as _config_mod
     import egress_guard as _egress_mod
     from collector import log_collector as _collector_mod
+    from engine import alert_engine as _alert_mod
     from engine import recommender as _rec_mod
     from engine import report_writer as _rw_mod
     from engine import scheduler as _sched_mod
-    from llm import ollama_client as _ollama_mod
-    from notify import stubs as _notify_mod
+    from engine import state_store as _state_mod
+    from llm import base as _llm_base_mod
+    from llm import factory as _llm_factory_mod
+    from notify import router as _router_mod
     from pipeline import normalizer as _norm_mod
     from pipeline import prompt_framing as _frame_mod
     from rules import deterministic_rules as _rules_mod
@@ -34,11 +35,14 @@ else:
     from . import config as _config_mod
     from . import egress_guard as _egress_mod
     from .collector import log_collector as _collector_mod
+    from .engine import alert_engine as _alert_mod
     from .engine import recommender as _rec_mod
     from .engine import report_writer as _rw_mod
     from .engine import scheduler as _sched_mod
-    from .llm import ollama_client as _ollama_mod
-    from .notify import stubs as _notify_mod
+    from .engine import state_store as _state_mod
+    from .llm import base as _llm_base_mod
+    from .llm import factory as _llm_factory_mod
+    from .notify import router as _router_mod
     from .pipeline import normalizer as _norm_mod
     from .pipeline import prompt_framing as _frame_mod
     from .rules import deterministic_rules as _rules_mod
@@ -84,75 +88,74 @@ def _event_to_dict(ev: _norm_mod.NormalizedEvent) -> dict:
 
 
 class AiliDaemon:
-    """Coordinates read-only collection, rules, optional local LLM, and reports."""
+    """Coordinates read-only collection, deterministic alerts, multi-LLM, reports, and notifications."""
 
-    def __init__(self, cfg: _config_mod.AiliConfig) -> None:
+    def __init__(self, cfg: _config_mod.AiliConfig, secrets: dict[str, str] | None = None) -> None:
         self.cfg = cfg
+        self.secrets = secrets if secrets is not None else _config_mod.load_secrets()
         self._lock = threading.Lock()
         self._stop_event = threading.Event()
         self._recent_events: list[dict] = []
         self._recent_alerts: list[dict] = []
-        self._ollama_status = "disabled"
+        self._collection_gaps: list[dict] = []
+        self._active_sources: list[str] = []
+        self._llm_status = "disabled"
 
         os.makedirs(cfg.db_dir, mode=0o750, exist_ok=True)
         _rw_mod.ensure_report_dirs(cfg.report_dir)
 
+        self.state = _state_mod.StateStore(cfg.db_dir)
         self.egress = _egress_mod.EgressGuard(cfg.egress_mode, cfg.allowed_endpoints)
+        self.router = _router_mod.NotificationRouter(cfg, self.secrets, self.egress, self.state)
+        self.alert_engine = _alert_mod.AlertEngine(self.state, self.router, cooldown_seconds=300)
+
         ckpt_path = os.path.join(cfg.db_dir, "checkpoints.json")
         self.collector = _collector_mod.LogCollector(ckpt_path)
         self.collector.load_checkpoints()
         self.rules = _rules_mod.DeterministicRulesEngine(cooldown_seconds=300)
-        self.notifiers = _notify_mod.get_default_notifiers()
 
-        self.ollama: _ollama_mod.OllamaClient | None = None
-        if cfg.ollama_url and cfg.egress_mode != "offline":
-            candidate = _ollama_mod.OllamaClient(
-                base_url=cfg.ollama_url,
-                model=cfg.ollama_model,
-                egress_guard=self.egress,
-                timeout_seconds=cfg.ollama_timeout_seconds,
-            )
-            if self.egress.is_allowed(f"{cfg.ollama_url.rstrip('/')}/api/chat"):
-                self.ollama = candidate
-                self._ollama_status = "configured"
-            else:
-                self._ollama_status = "blocked_by_egress_guard"
+        if cfg.llm_profiles and cfg.egress_mode != "offline":
+            self._llm_status = "configured"
+        elif cfg.llm_profiles and cfg.egress_mode == "offline":
+            self._llm_status = "blocked_by_egress_guard"
 
         self.scheduler = _sched_mod.TaskScheduler(max_concurrency=cfg.global_concurrency)
         self._register_tasks()
 
-    def _sched_seconds(self, name: str, default_seconds: int) -> tuple[int, str]:
+    def _sched_cfg(self, name: str, default_seconds: int) -> tuple[int, str, int]:
         sc = self.cfg.schedules.get(name)
         if sc is None:
-            return default_seconds, "skip"
+            return default_seconds, "skip", 120
         try:
-            return sc.to_seconds(), sc.overlap_policy
+            return sc.to_seconds(), sc.overlap_policy, sc.max_runtime_sec
         except ValueError:
-            return default_seconds, "skip"
+            return default_seconds, "skip", 120
 
     def _register_tasks(self) -> None:
-        c_sec, c_ov = self._sched_seconds("collect", 60)
-        sec_sec, sec_ov = self._sched_seconds("security", 300)
-        sys_sec, sys_ov = self._sched_seconds("system", 300)
-        sum_sec, sum_ov = self._sched_seconds("summary", 900)
-        rec_sec, rec_ov = self._sched_seconds("recommendations", 1800)
+        for task_name, cfg_key, default_sec, fn in (
+            ("collect_and_alert", "collect", 60, self.task_collect_and_alert),
+            ("security_report", "security", 300, self.task_security_report),
+            ("system_report", "system", 300, self.task_system_report),
+            ("summary_report", "summary", 900, self.task_summary_report),
+            ("recommendations", "recommendations", 1800, self.task_recommendations),
+        ):
+            sec, ov, max_rt = self._sched_cfg(cfg_key, default_sec)
+            self.scheduler.add_task(_sched_mod.ScheduledTask(task_name, sec, fn, ov, max_rt))
 
-        self.scheduler.add_task(_sched_mod.ScheduledTask("collect_and_alert", c_sec, self.task_collect_and_alert, c_ov))
-        self.scheduler.add_task(_sched_mod.ScheduledTask("security_report", sec_sec, self.task_security_report, sec_ov))
-        self.scheduler.add_task(_sched_mod.ScheduledTask("system_report", sys_sec, self.task_system_report, sys_ov))
-        self.scheduler.add_task(_sched_mod.ScheduledTask("summary_report", sum_sec, self.task_summary_report, sum_ov))
-        self.scheduler.add_task(_sched_mod.ScheduledTask("recommendations", rec_sec, self.task_recommendations, rec_ov))
-
-    def _resolve_sources(self) -> dict[str, str]:
+    def _resolve_sources(self) -> tuple[dict[str, str], list[dict]]:
         resolved: dict[str, str] = {}
-        for name, pattern in self.cfg.log_sources.items():
+        gaps: list[dict] = []
+        sources_cfg = self.cfg.log_sources or _config_mod.DEFAULT_LOG_SOURCES
+        for name, pattern in sources_cfg.items():
             path = _collector_mod.resolve_latest_path(pattern)
             if path:
                 resolved[name] = path
-        return resolved
+            else:
+                gaps.append({"source": name, "status": "source_unavailable", "reason": "no matching readable file"})
+        return resolved, gaps
 
     def task_collect_and_alert(self) -> dict:
-        sources = self._resolve_sources()
+        sources, gaps = self._resolve_sources()
         raw_lines = self.collector.poll_all(sources)
         self.collector.save_checkpoints()
 
@@ -165,26 +168,25 @@ class AiliDaemon:
             )
             for line in raw_lines
         ]
-        deduped = _norm_mod.deduplicate_events(normalized, max_events=500)
+        deduped = _norm_mod.deduplicate_events(normalized, max_events=self.cfg.batch_size)
         event_dicts = [_event_to_dict(ev) for ev in deduped]
-        alerts = self.rules.evaluate(event_dicts)
-        alert_dicts = [a.to_dict() for a in alerts]
+        raw_alerts = [a.to_dict() for a in self.rules.evaluate(event_dicts)]
+        emitted_alerts = self.alert_engine.process_alerts(raw_alerts) if raw_alerts else []
 
         with self._lock:
+            self._active_sources = sorted(sources.keys())
+            self._collection_gaps = gaps
             self._recent_events = (self._recent_events + event_dicts)[-500:]
-            if alert_dicts:
-                self._recent_alerts = (self._recent_alerts + alert_dicts)[-100:]
+            if emitted_alerts:
+                self._recent_alerts = (self._recent_alerts + emitted_alerts)[-100:]
 
-        if alert_dicts:
-            for a in alert_dicts:
-                for notifier in self.notifiers:
-                    notifier.send(a)
+        if emitted_alerts:
             payload = {
-                "generated_at": _utc_now(),
-                "severity": "critical" if any(a["severity"] == "critical" for a in alert_dicts) else "high",
-                "summary": f"Deterministic rules triggered {len(alert_dicts)} alert(s).",
-                "analysis_mode": "deterministic",
-                "alerts": alert_dicts,
+                "severity": "critical" if any(a["severity"] == "critical" for a in emitted_alerts) else "high",
+                "summary": f"Deterministic rules triggered {len(emitted_alerts)} alert(s).",
+                "sources": {"active": sorted(sources.keys()), "collection_gaps": gaps},
+                "execution": {"analysis_mode": "deterministic", "llm_status": self._llm_status, "llm_profile": "", "limitations": []},
+                "alerts": emitted_alerts,
                 "findings": [],
                 "recommendations": [],
             }
@@ -196,12 +198,22 @@ class AiliDaemon:
             {
                 "updated_at": _utc_now(),
                 "resolved_sources": sorted(sources.keys()),
+                "collection_gaps": gaps,
                 "collected_lines": len(raw_lines),
                 "deduped_events": len(deduped),
-                "alerts_triggered": len(alert_dicts),
+                "alerts_triggered": len(emitted_alerts),
             },
         )
-        return {"lines": len(raw_lines), "alerts": len(alert_dicts)}
+        return {"lines": len(raw_lines), "alerts": len(emitted_alerts), "gaps": len(gaps)}
+
+    def _select_profile_id(self, category: str) -> str:
+        sc = self.cfg.schedules.get(category)
+        if sc and sc.llm_profile and sc.llm_profile in self.cfg.llm_profiles:
+            return sc.llm_profile
+        for pid, prof in self.cfg.llm_profiles.items():
+            if prof.enabled:
+                return pid
+        return ""
 
     def _build_category_report(self, category: str, sources_filter: set[str] | None) -> dict:
         with self._lock:
@@ -213,6 +225,8 @@ class AiliDaemon:
                 a for a in self._recent_alerts
                 if category == "summary" or a.get("category") == category
             ]
+            active_src = list(self._active_sources)
+            gaps = list(self._collection_gaps)
 
         framed = _frame_mod.build_bounded_prompt(
             events,
@@ -220,6 +234,9 @@ class AiliDaemon:
             task_label=category,
         )
         analysis_mode = "deterministic"
+        llm_status = self._llm_status
+        used_profile = ""
+        limitations: list[str] = []
         summary = f"Observed {len(events)} deduplicated event(s) and {len(alerts)} alert(s) in '{category}'."
         severity = "info"
         if any(a.get("severity") == "critical" for a in alerts):
@@ -231,23 +248,45 @@ class AiliDaemon:
         findings: list[dict] = []
         recommendations: list[str] = []
 
-        if self.ollama is not None and events:
+        profile_id = self._select_profile_id(category)
+        if profile_id and self.cfg.egress_mode != "offline" and events:
             try:
-                llm_out = self.ollama.analyze(str(framed["system"]), str(framed["user"]))
+                llm_out, used_profile = _llm_factory_mod.analyze_with_fallback(
+                    self.cfg,
+                    self.secrets,
+                    self.egress,
+                    profile_id,
+                    str(framed["system"]),
+                    str(framed["user"]),
+                )
                 summary = llm_out["summary"]
                 severity = llm_out["severity"]
-                findings = llm_out["findings"]
+                findings = [_rw_mod.normalize_finding(f, detection_source="llm") for f in llm_out["findings"]]
                 recommendations = llm_out["recommendations"]
-                analysis_mode = "ollama_enriched"
-                self._ollama_status = "ok"
-            except _ollama_mod.OllamaError as exc:
-                self._ollama_status = f"fallback: {exc}"
+                analysis_mode = "llm_enriched"
+                llm_status = "ok"
+                self._llm_status = "ok"
+            except _llm_base_mod.LLMError as exc:
+                llm_status = "fallback"
+                self._llm_status = f"fallback: {exc}"
+                limitations.append(f"LLM unavailable ({exc}); deterministic report emitted.")
+        elif not profile_id:
+            limitations.append("No active LLM profile configured; deterministic analysis only.")
+        elif self.cfg.egress_mode == "offline":
+            limitations.append("egress_mode=offline; LLM calls blocked by policy.")
 
         payload = {
             "generated_at": _utc_now(),
             "severity": severity,
             "summary": summary,
             "analysis_mode": analysis_mode,
+            "sources": {"active": active_src, "collection_gaps": gaps},
+            "execution": {
+                "analysis_mode": analysis_mode,
+                "llm_status": llm_status,
+                "llm_profile": used_profile,
+                "limitations": limitations,
+            },
             "event_count": len(events),
             "prompt_injection_flags": framed["injection_flags"],
             "alerts": alerts[-25:],
@@ -255,6 +294,7 @@ class AiliDaemon:
             "recommendations": recommendations,
         }
         _rw_mod.write_atomic_report(self.cfg.report_dir, category, _report_id(category), payload)
+        self.router.dispatch(category, f"{category.title()} Report ({severity})", summary, severity=severity)
         return payload
 
     def task_security_report(self) -> dict:
@@ -269,11 +309,13 @@ class AiliDaemon:
             self.cfg.report_dir,
             max_age_days=self.cfg.retention_days,
             max_reports_per_category=self.cfg.max_reports_per_category,
+            disk_quota_mb=self.cfg.disk_quota_mb,
         )
         return res
 
     def task_recommendations(self) -> dict:
-        payload = _rec_mod.generate_recommendations(self.cfg.report_dir)
+        existing_statuses = self.state.get_recommendation_statuses()
+        payload = _rec_mod.generate_recommendations(self.cfg.report_dir, existing_statuses=existing_statuses)
         _rw_mod.write_atomic_report(self.cfg.report_dir, "recommendations", _report_id("rec"), payload)
         return payload
 
@@ -282,7 +324,11 @@ class AiliDaemon:
             "pid": os.getpid(),
             "running": True,
             "egress_mode": self.cfg.egress_mode,
-            "ollama_status": self._ollama_status,
+            "ollama_status": self._llm_status,
+            "llm_status": self._llm_status,
+            "active_sources": self._active_sources,
+            "collection_gaps": self._collection_gaps,
+            "disk_usage": _rw_mod.get_disk_usage(self.cfg.report_dir),
             "last_tick": _utc_now(),
             "scheduler": self.scheduler.get_status(),
         }
@@ -290,6 +336,7 @@ class AiliDaemon:
         return status
 
     def run_once(self) -> dict:
+        self.state.record_audit("run_once", actor="cli", outcome="started")
         collect_res = self.task_collect_and_alert()
         self.task_security_report()
         self.task_system_report()
@@ -297,10 +344,12 @@ class AiliDaemon:
         rec_res = self.task_recommendations()
         status = self.write_status()
         self.scheduler.shutdown(timeout=2.0)
+        self.state.record_audit("run_once", actor="cli", outcome="ok", detail=f"lines={collect_res['lines']}")
         return {
             "status": "ok",
             "egress_mode": self.cfg.egress_mode,
-            "ollama_status": self._ollama_status,
+            "ollama_status": self._llm_status,
+            "llm_status": self._llm_status,
             "collect": collect_res,
             "recommendations": len(rec_res.get("recommendations", [])),
             "last_tick": status["last_tick"],
@@ -312,6 +361,7 @@ class AiliDaemon:
 
         signal.signal(signal.SIGTERM, _handle_stop)
         signal.signal(signal.SIGINT, _handle_stop)
+        self.state.record_audit("daemon_start", actor="ailid", outcome="ok", detail=f"egress={self.cfg.egress_mode}")
 
         try:
             while not self._stop_event.is_set():
@@ -323,6 +373,7 @@ class AiliDaemon:
             status = self.write_status()
             status["running"] = False
             _atomic_write_json(os.path.join(self.cfg.db_dir, "status.json"), status)
+            self.state.record_audit("daemon_stop", actor="ailid", outcome="ok")
 
 
 def run_once(config_path: str = _config_mod.DEFAULT_CONFIG_PATH) -> dict:
