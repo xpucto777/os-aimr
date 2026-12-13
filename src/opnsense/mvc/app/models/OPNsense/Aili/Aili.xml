@@ -121,6 +121,15 @@
             <max_tokens type="IntegerField"><Default>1024</Default><MinimumValue>64</MinimumValue><MaximumValue>8192</MaximumValue><Required>Y</Required></max_tokens>
             <timeout_seconds type="IntegerField"><Default>30</Default><MinimumValue>3</MinimumValue><MaximumValue>300</MaximumValue><Required>Y</Required></timeout_seconds>
         </llm>
+        <prompts>
+            <environment_context type="TextField"><Default>Optional local environment notes: describe trusted admin/backup IPs, VLAN subnets, expected services, or known benign traffic to reduce false positives.</Default><Required>N</Required></environment_context>
+            <system_prompt type="TextField"><Default>Analyze OPNsense system, kernel, Unbound DNS, DHCP/Kea, gateway, and configd logs. Highlight service crashes, repeated daemon restarts, DNS resolution errors, gateway flaps, time-sync anomalies, and hardware/storage warnings. Cite concrete log timestamps and source refs.</Default><Required>N</Required></system_prompt>
+            <security_prompt type="TextField"><Default>Analyze OPNsense firewall filter, audit/authentication, Suricata IDS/IPS, and VPN logs. Focus on brute-force SSH/WebGUI bursts, port scans, blocked lateral movement, high-severity IDS/IPS alerts, privilege changes, and anomalous outbound connections. Distinguish observed facts from hypotheses.</Default><Required>N</Required></security_prompt>
+            <nginx_prompt type="TextField"><Default>Analyze Nginx reverse-proxy access and error logs. Focus on HTTP 4xx/5xx spikes, path traversal, SQLi/XSS probes, credential stuffing, automated scanner user-agents, and upstream timeout/connection errors. Summarize offending client IPs and URIs.</Default><Required>N</Required></nginx_prompt>
+            <summary_prompt type="TextField"><Default>Produce a concise executive rollup combining system health, security posture, and notable trends from the provided events (used for 6-hour, daily, and weekly summaries). Prioritize actionable findings and clearly note any missing sources or reduced visibility.</Default><Required>N</Required></summary_prompt>
+            <recommendation_prompt type="TextField"><Default>Analyze recurring findings from prior reports ONLY to propose evidence-backed, human-review-only remediation guidance. For each suggestion note expected benefit, potential risk or side effect, and how an administrator should manually validate the change before finalizing.</Default><Required>N</Required></recommendation_prompt>
+            <critical_alert_prompt type="TextField"><Default>Provide a brief, factual explanation of this immediate deterministic alert and suggest 1-3 concrete, read-only investigation steps an administrator should check first in the OPNsense WebGUI or logs.</Default><Required>N</Required></critical_alert_prompt>
+        </prompts>
         <email>
             <enabled type="BooleanField"><Default>0</Default><Required>Y</Required></enabled>
             <mode type="OptionField">

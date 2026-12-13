@@ -14,6 +14,7 @@
     <li><a data-toggle="tab" href="#tab-sources">{{ lang._('Log Sources') }}</a></li>
     <li><a data-toggle="tab" href="#tab-schedules">{{ lang._('Schedules') }}</a></li>
     <li><a data-toggle="tab" href="#tab-llm">{{ lang._('LLM Providers') }}</a></li>
+    <li><a data-toggle="tab" href="#tab-prompts">{{ lang._('AI Prompts') }}</a></li>
     <li><a data-toggle="tab" href="#tab-email">{{ lang._('Email') }}</a></li>
     <li><a data-toggle="tab" href="#tab-whatsapp">{{ lang._('WhatsApp') }}</a></li>
     <li><a data-toggle="tab" href="#tab-telegram">{{ lang._('Telegram') }}</a></li>
@@ -46,6 +47,54 @@
             {{ lang._('Tests use the currently applied configuration. Click Apply after editing settings before testing.') }}
         </span>
         <div id="testLlmAlert" class="alert" role="alert" style="display:none;margin-top:12px;"></div>
+    </div>
+
+    <div id="tab-prompts" class="tab-pane fade content-box-main">
+        <div class="panel panel-warning aili-setup-guide">
+            <div class="panel-heading">
+                <a data-toggle="collapse" href="#guideLockedGuardrails" style="color:inherit;text-decoration:none;">
+                    <i class="fa fa-lock"></i> <strong>{{ lang._('Locked Security Guardrails & JSON Schema Contract (Read-Only — Always Enforced)') }}</strong>
+                    <span class="pull-right"><i class="fa fa-chevron-down"></i></span>
+                </a>
+            </div>
+            <div id="guideLockedGuardrails" class="panel-collapse collapse">
+                <div class="panel-body">
+                    <p class="text-muted">
+                        {{ lang._('Every LLM call automatically prepends the Locked Security Preamble and appends the Locked JSON Output Contract below. Custom edits can NEVER remove or weaken these guardrails.') }}
+                    </p>
+                    <pre id="ailiLockedPreamble" style="white-space:pre-wrap;font-size:12px;">Loading...</pre>
+                    <pre id="ailiLockedContract" style="white-space:pre-wrap;font-size:12px;">Loading...</pre>
+                </div>
+            </div>
+        </div>
+
+        {{ partial("layout_partials/base_form", ['fields': formPromptsSettings, 'id': 'frm_prompts_settings']) }}
+
+        <hr/>
+        <div class="row">
+            <div class="col-md-6">
+                <button id="btnResetAllPrompts" class="btn btn-warning" type="button">
+                    <i class="fa fa-undo"></i> {{ lang._('Reset All Prompts to Defaults') }}
+                </button>
+                <span class="text-muted" style="margin-left:8px;">
+                    {{ lang._('Click Apply after resetting to persist changes.') }}
+                </span>
+            </div>
+            <div class="col-md-6 text-right">
+                <select id="ailiPreviewProfile" class="form-control" style="display:inline-block;width:auto;">
+                    <option value="system">System</option>
+                    <option value="security">Security</option>
+                    <option value="nginx">Nginx</option>
+                    <option value="summary" selected="selected">Summary</option>
+                    <option value="recommendations">Recommendations</option>
+                    <option value="critical_alerts">Critical Alerts</option>
+                </select>
+                <button id="btnPreviewPrompt" class="btn btn-primary" type="button" style="margin-left:6px;">
+                    <i class="fa fa-eye"></i> {{ lang._('Preview Full Prompt') }}
+                </button>
+            </div>
+        </div>
+        <pre id="ailiPromptPreviewBox" style="display:none;margin-top:12px;max-height:360px;overflow:auto;white-space:pre-wrap;"></pre>
     </div>
 
     <div id="tab-email" class="tab-pane fade content-box-main">
@@ -280,6 +329,7 @@ $(document).ready(function() {
         'frm_sources_settings': '/api/aili/settings/get',
         'frm_schedules_settings': '/api/aili/settings/get',
         'frm_llm_settings': '/api/aili/settings/get',
+        'frm_prompts_settings': '/api/aili/settings/get',
         'frm_email_settings': '/api/aili/settings/get',
         'frm_whatsapp_settings': '/api/aili/settings/get',
         'frm_telegram_settings': '/api/aili/settings/get',
@@ -310,11 +360,67 @@ $(document).ready(function() {
         }, onFail);
     }
 
+    var promptDefaults = {};
+    var lockedPreamble = '';
+    var lockedContract = '';
+    var PROFILE_KEY_MAP = {
+        'system': 'system_prompt',
+        'security': 'security_prompt',
+        'nginx': 'nginx_prompt',
+        'summary': 'summary_prompt',
+        'recommendations': 'recommendation_prompt',
+        'critical_alerts': 'critical_alert_prompt'
+    };
+
+    ajaxGet('/api/aili/settings/getPromptDefaults', {}, function(data) {
+        if (!data) { return; }
+        promptDefaults = data.defaults || {};
+        lockedPreamble = data.locked_preamble || '';
+        lockedContract = data.locked_contract || '';
+        $('#ailiLockedPreamble').text(lockedPreamble);
+        $('#ailiLockedContract').text(lockedContract);
+
+        Object.keys(promptDefaults).forEach(function(key) {
+            var $field = $('#aili\\.prompts\\.' + key);
+            if ($field.length && !$field.parent().find('.aili-reset-btn').length) {
+                var $btn = $('<button type="button" class="btn btn-xs btn-default aili-reset-btn" style="margin-top:4px;">')
+                    .html('<i class="fa fa-undo"></i> Reset to Default')
+                    .click(function() {
+                        $field.val(promptDefaults[key] || '');
+                    });
+                $field.after($btn);
+            }
+        });
+    });
+
+    $('#btnResetAllPrompts').click(function() {
+        if (!window.confirm('Reset all AI Prompt fields to built-in defaults? Click Apply afterward to save.')) {
+            return;
+        }
+        Object.keys(promptDefaults).forEach(function(key) {
+            $('#aili\\.prompts\\.' + key).val(promptDefaults[key] || '');
+        });
+    });
+
+    $('#btnPreviewPrompt').click(function() {
+        var prof = $('#ailiPreviewProfile').val() || 'summary';
+        var pkey = PROFILE_KEY_MAP[prof] || 'summary_prompt';
+        var envCtx = ($('#aili\\.prompts\\.environment_context').val() || '').trim();
+        var profText = ($('#aili\\.prompts\\.' + pkey).val() || promptDefaults[pkey] || '').trim();
+        var sections = [lockedPreamble];
+        if (envCtx) {
+            sections.push('ADMINISTRATOR ENVIRONMENT CONTEXT:\n' + envCtx);
+        }
+        sections.push('ANALYSIS PROFILE INSTRUCTIONS (' + prof + '):\n' + profText);
+        sections.push(lockedContract);
+        $('#ailiPromptPreviewBox').text(sections.join('\n\n')).show();
+    });
+
     function saveAllForms(onDone, onFail) {
         var formIds = [
             'frm_general_settings', 'frm_sources_settings', 'frm_schedules_settings',
-            'frm_llm_settings', 'frm_email_settings', 'frm_whatsapp_settings',
-            'frm_telegram_settings', 'frm_viber_settings'
+            'frm_llm_settings', 'frm_prompts_settings', 'frm_email_settings',
+            'frm_whatsapp_settings', 'frm_telegram_settings', 'frm_viber_settings'
         ];
         function next(i) {
             if (i >= formIds.length) {

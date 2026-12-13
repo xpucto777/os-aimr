@@ -1,5 +1,6 @@
 aili.conf:/usr/local/etc/aili/aili.conf
 secrets.env:/usr/local/etc/aili/secrets.env
+prompts.json:/usr/local/etc/aili/prompts.json
 rc.conf.d:/etc/rc.conf.d/aili
 syslog-ng-aili.conf:/usr/local/etc/syslog-ng.conf.d/syslog-ng-aili.conf
 newsyslog-aili.conf:/usr/local/etc/newsyslog.conf.d/aili.conf

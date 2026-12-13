@@ -25,6 +25,10 @@ if [ -f /usr/local/etc/aili/secrets.env ]; then
     chown root:_aili /usr/local/etc/aili/secrets.env
     chmod 0640 /usr/local/etc/aili/secrets.env
 fi
+if [ -f /usr/local/etc/aili/prompts.json ]; then
+    chown root:_aili /usr/local/etc/aili/prompts.json
+    chmod 0640 /usr/local/etc/aili/prompts.json
+fi
 if pgrep -q syslog-ng; then
     service syslog-ng reload >/dev/null 2>&1 || true
 fi

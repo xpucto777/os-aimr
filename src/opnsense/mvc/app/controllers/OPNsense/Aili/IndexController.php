@@ -34,6 +34,7 @@ class IndexController extends \OPNsense\Base\IndexController
         $this->view->formSourcesSettings = $this->getForm('sources');
         $this->view->formSchedulesSettings = $this->getForm('schedules');
         $this->view->formLlmSettings = $this->getForm('llm');
+        $this->view->formPromptsSettings = $this->getForm('prompts');
         $this->view->formEmailSettings = $this->getForm('email');
         $this->view->formWhatsappSettings = $this->getForm('whatsapp');
         $this->view->formTelegramSettings = $this->getForm('telegram');

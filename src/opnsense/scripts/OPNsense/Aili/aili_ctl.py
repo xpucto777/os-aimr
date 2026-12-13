@@ -18,6 +18,7 @@ import egress_guard as _egress_mod
 from engine import report_writer as _rw_mod
 from engine import state_store as _state_mod
 from llm import factory as _llm_factory_mod
+from pipeline import prompt_framing as _frame_mod
 from notify.email_notifier import EmailNotifier
 from notify.telegram_notifier import TelegramNotifier
 from notify.viber_notifier import ViberNotifier
@@ -136,6 +137,13 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("test-whatsapp")
     sub.add_parser("test-telegram")
     sub.add_parser("test-viber")
+    sub.add_parser("prompt-defaults")
+
+    p_prev = sub.add_parser("preview-prompt")
+    p_prev.add_argument("profile", nargs="?", default="summary")
+
+    p_paudit = sub.add_parser("audit-prompts")
+    p_paudit.add_argument("changes_json", nargs="?", default="{}")
 
     p_tllm = sub.add_parser("test-llm")
     p_tllm.add_argument("profile_id")
@@ -214,6 +222,35 @@ def main(argv: list[str] | None = None) -> int:
         st = _state_mod.StateStore(cfg.db_dir)
         res = st.set_recommendation_status(args.recommendation_id, args.status)
         print(json.dumps(res))
+        return 0
+    if args.cmd == "prompt-defaults":
+        print(
+            json.dumps(
+                {
+                    "max_chars": _frame_mod.MAX_PROMPT_CHARS,
+                    "locked_preamble": _frame_mod.LOCKED_SECURITY_PREAMBLE,
+                    "locked_contract": _frame_mod.LOCKED_JSON_SCHEMA_CONTRACT,
+                    "defaults": _frame_mod.DEFAULT_PROMPTS,
+                    "profiles": sorted(_frame_mod.PROFILE_KEY_MAP.keys()),
+                }
+            )
+        )
+        return 0
+    if args.cmd == "preview-prompt":
+        active = _frame_mod.load_prompts(cfg.prompts_path)
+        composed = _frame_mod.compose_system_prompt(args.profile, active)
+        print(json.dumps({"profile": args.profile, "prompt": composed, "chars": len(composed)}))
+        return 0
+    if args.cmd == "audit-prompts":
+        try:
+            changes = json.loads(args.changes_json)
+            if not isinstance(changes, dict):
+                changes = {}
+        except ValueError:
+            changes = {}
+        summary = ", ".join(f"{k}={v}c" for k, v in sorted(changes.items())) if changes else "updated"
+        _state_mod.StateStore(cfg.db_dir).record_audit("prompts_updated", actor="webui", outcome="ok", detail=summary)
+        print(json.dumps({"ok": True, "detail": summary}))
         return 0
     return 1
 

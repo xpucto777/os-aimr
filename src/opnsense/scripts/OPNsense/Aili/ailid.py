@@ -112,6 +112,7 @@ class AiliDaemon:
         ckpt_path = os.path.join(cfg.db_dir, "checkpoints.json")
         self.collector = _collector_mod.LogCollector(ckpt_path)
         self.collector.load_checkpoints()
+        self.prompts = _frame_mod.load_prompts(cfg.prompts_path)
         self.rules = _rules_mod.DeterministicRulesEngine(cooldown_seconds=300)
 
         if cfg.llm_profiles and cfg.egress_mode != "offline":
@@ -232,6 +233,7 @@ class AiliDaemon:
             events,
             max_context_bytes=self.cfg.max_context_bytes,
             task_label=category,
+            prompts=self.prompts,
         )
         analysis_mode = "deterministic"
         llm_status = self._llm_status

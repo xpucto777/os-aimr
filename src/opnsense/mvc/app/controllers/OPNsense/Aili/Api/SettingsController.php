@@ -3,9 +3,10 @@
 namespace OPNsense\Aili\Api;
 
 use OPNsense\Base\ApiMutableModelControllerBase;
+use OPNsense\Core\Backend;
 
 /**
- * Settings API controller with secret masking on GET and sentinel preservation on SET.
+ * Settings API controller with secret masking, prompt defaults, and prompt length validation.
  */
 class SettingsController extends ApiMutableModelControllerBase
 {
@@ -14,6 +15,16 @@ class SettingsController extends ApiMutableModelControllerBase
     protected static $internalSaveRequiresAdmin = true;
 
     private const MASK_SENTINEL = '********';
+    private const MAX_PROMPT_CHARS = 8000;
+    private const PROMPT_KEYS = [
+        'environment_context',
+        'system_prompt',
+        'security_prompt',
+        'nginx_prompt',
+        'summary_prompt',
+        'recommendation_prompt',
+        'critical_alert_prompt',
+    ];
 
     public function getAction(): array
     {
@@ -34,6 +45,7 @@ class SettingsController extends ApiMutableModelControllerBase
 
     public function setAction(): array
     {
+        $changedPrompts = [];
         if ($this->request->isPost() && $this->request->hasPost('aili')) {
             $post = $this->request->getPost('aili');
             $mdl = $this->getModel();
@@ -49,9 +61,51 @@ class SettingsController extends ApiMutableModelControllerBase
                         $post[$sec][$key] = (string)$mdl->{$sec}->{$key};
                     }
                 }
+                if (isset($post['prompts']) && is_array($post['prompts'])) {
+                    foreach (self::PROMPT_KEYS as $pk) {
+                        if (isset($post['prompts'][$pk])) {
+                            $val = (string)$post['prompts'][$pk];
+                            if (strlen($val) > self::MAX_PROMPT_CHARS) {
+                                return [
+                                    'result' => 'failed',
+                                    'validations' => ["aili.prompts.{$pk}" => 'Prompt exceeds maximum 8000 characters.'],
+                                ];
+                            }
+                            if ((string)$mdl->prompts->{$pk} !== $val) {
+                                $changedPrompts[$pk] = strlen($val);
+                            }
+                        }
+                    }
+                }
                 $_POST['aili'] = $post;
             }
         }
-        return parent::setAction();
+        $result = parent::setAction();
+        if (!empty($changedPrompts) && isset($result['result']) && $result['result'] === 'saved') {
+            $backend = new Backend();
+            $encoded = json_encode($changedPrompts);
+            $backend->configdRun('aili audit-prompts ' . escapeshellarg((string)$encoded));
+        }
+        return $result;
+    }
+
+    public function getPromptDefaultsAction(): array
+    {
+        $backend = new Backend();
+        $raw = trim((string)$backend->configdRun('aili prompt-defaults'));
+        $decoded = json_decode($raw, true);
+        return is_array($decoded) ? $decoded : ['defaults' => [], 'locked_preamble' => '', 'locked_contract' => ''];
+    }
+
+    public function previewPromptAction(string $profile = 'summary'): array
+    {
+        $allowed = ['system', 'security', 'nginx', 'summary', 'daily', 'weekly', 'recommendations', 'critical_alerts'];
+        if (!in_array($profile, $allowed, true)) {
+            $profile = 'summary';
+        }
+        $backend = new Backend();
+        $raw = trim((string)$backend->configdRun("aili preview-prompt {$profile}"));
+        $decoded = json_decode($raw, true);
+        return is_array($decoded) ? $decoded : ['profile' => $profile, 'prompt' => ''];
     }
 }

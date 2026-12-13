@@ -24,6 +24,7 @@ class TestUIFormsAndMenu(unittest.TestCase):
                 "email.xml",
                 "general.xml",
                 "llm.xml",
+                "prompts.xml",
                 "schedules.xml",
                 "sources.xml",
                 "telegram.xml",

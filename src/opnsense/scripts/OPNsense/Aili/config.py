@@ -10,6 +10,7 @@ SCHEMA_VERSION = "1.0"
 
 DEFAULT_CONFIG_PATH = "/usr/local/etc/aili/aili.conf"
 DEFAULT_SECRETS_PATH = "/usr/local/etc/aili/secrets.env"
+DEFAULT_PROMPTS_PATH = "/usr/local/etc/aili/prompts.json"
 
 _VALID_UNITS = {"seconds", "minutes", "hours", "days"}
 _UNIT_FACTORS = {
@@ -155,6 +156,7 @@ class AiliConfig:
     ollama_timeout_seconds: int = 30
     db_dir: str = "/var/db/aili"
     report_dir: str = "/var/log/aili"
+    prompts_path: str = DEFAULT_PROMPTS_PATH
     max_context_bytes: int = 32768
     retention_days: int = 30
     max_reports_per_category: int = 200

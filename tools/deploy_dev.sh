@@ -76,8 +76,8 @@ chmod 0750 /var/db/aili
 
 service configd restart
 configctl template reload OPNsense/Aili
-chmod 0640 /usr/local/etc/aili/aili.conf /usr/local/etc/aili/secrets.env
-chown root:_aili /usr/local/etc/aili/aili.conf /usr/local/etc/aili/secrets.env
+chmod 0640 /usr/local/etc/aili/aili.conf /usr/local/etc/aili/secrets.env /usr/local/etc/aili/prompts.json
+chown root:_aili /usr/local/etc/aili/aili.conf /usr/local/etc/aili/secrets.env /usr/local/etc/aili/prompts.json
 
 echo "[deploy_dev] _aili id: $(id _aili)"
 echo "[deploy_dev] Deploy complete."
