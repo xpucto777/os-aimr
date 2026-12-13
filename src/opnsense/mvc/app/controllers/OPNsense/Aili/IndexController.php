@@ -34,7 +34,10 @@ class IndexController extends \OPNsense\Base\IndexController
         $this->view->formSourcesSettings = $this->getForm('sources');
         $this->view->formSchedulesSettings = $this->getForm('schedules');
         $this->view->formLlmSettings = $this->getForm('llm');
-        $this->view->formNotificationsSettings = $this->getForm('notifications');
+        $this->view->formEmailSettings = $this->getForm('email');
+        $this->view->formWhatsappSettings = $this->getForm('whatsapp');
+        $this->view->formTelegramSettings = $this->getForm('telegram');
+        $this->view->formViberSettings = $this->getForm('viber');
         $this->view->pick('OPNsense/Aili/settings');
     }
 }

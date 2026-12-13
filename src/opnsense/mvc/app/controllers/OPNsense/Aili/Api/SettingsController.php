@@ -18,14 +18,16 @@ class SettingsController extends ApiMutableModelControllerBase
     public function getAction(): array
     {
         $data = parent::getAction();
-        if (isset($data['aili']['llm']['api_key']) && (string)$data['aili']['llm']['api_key'] !== '') {
-            $data['aili']['llm']['api_key'] = self::MASK_SENTINEL;
-        }
-        if (isset($data['aili']['email']['password']) && (string)$data['aili']['email']['password'] !== '') {
-            $data['aili']['email']['password'] = self::MASK_SENTINEL;
-        }
-        if (isset($data['aili']['whatsapp']['access_token']) && (string)$data['aili']['whatsapp']['access_token'] !== '') {
-            $data['aili']['whatsapp']['access_token'] = self::MASK_SENTINEL;
+        foreach ([
+            ['llm', 'api_key'],
+            ['email', 'password'],
+            ['whatsapp', 'access_token'],
+            ['telegram', 'bot_token'],
+            ['viber', 'auth_token'],
+        ] as [$sec, $key]) {
+            if (isset($data['aili'][$sec][$key]) && (string)$data['aili'][$sec][$key] !== '') {
+                $data['aili'][$sec][$key] = self::MASK_SENTINEL;
+            }
         }
         return $data;
     }
@@ -36,14 +38,16 @@ class SettingsController extends ApiMutableModelControllerBase
             $post = $this->request->getPost('aili');
             $mdl = $this->getModel();
             if (is_array($post)) {
-                if (isset($post['llm']['api_key']) && $post['llm']['api_key'] === self::MASK_SENTINEL) {
-                    $post['llm']['api_key'] = (string)$mdl->llm->api_key;
-                }
-                if (isset($post['email']['password']) && $post['email']['password'] === self::MASK_SENTINEL) {
-                    $post['email']['password'] = (string)$mdl->email->password;
-                }
-                if (isset($post['whatsapp']['access_token']) && $post['whatsapp']['access_token'] === self::MASK_SENTINEL) {
-                    $post['whatsapp']['access_token'] = (string)$mdl->whatsapp->access_token;
+                foreach ([
+                    ['llm', 'api_key'],
+                    ['email', 'password'],
+                    ['whatsapp', 'access_token'],
+                    ['telegram', 'bot_token'],
+                    ['viber', 'auth_token'],
+                ] as [$sec, $key]) {
+                    if (isset($post[$sec][$key]) && $post[$sec][$key] === self::MASK_SENTINEL) {
+                        $post[$sec][$key] = (string)$mdl->{$sec}->{$key};
+                    }
                 }
                 $_POST['aili'] = $post;
             }

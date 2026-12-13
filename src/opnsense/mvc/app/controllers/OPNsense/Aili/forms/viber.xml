@@ -1,0 +1,32 @@
+<form>
+    <field>
+        <id>aili.viber.enabled</id>
+        <label>Enable Viber Notifications</label>
+        <type>checkbox</type>
+        <help>Enable delivery of alerts and report summaries via the official Rakuten Viber Bot API (/pa/send_message) or a BSP/LAN Integration Relay. Default: unchecked (disabled).</help>
+    </field>
+    <field>
+        <id>aili.viber.auth_token</id>
+        <label>Auth Token / App Key (masked, stored in secrets.env)</label>
+        <type>password</type>
+        <help>Viber Bot App Key / X-Viber-Auth-Token obtained after commercial-terms approval with Rakuten Viber or an official messaging partner. Stored only in secrets.env (0640 root:_aili), masked as ********, and never logged.</help>
+    </field>
+    <field>
+        <id>aili.viber.sender_name</id>
+        <label>Sender Name (max 28 chars)</label>
+        <type>text</type>
+        <help>Display name shown on outgoing Viber bot messages (automatically truncated to Viber's 28-character limit). Default: OPNsense AILI.</help>
+    </field>
+    <field>
+        <id>aili.viber.receiver_ids</id>
+        <label>Receiver IDs (comma-separated Viber User IDs)</label>
+        <type>text</type>
+        <help>Comma-separated subscribed Viber User IDs obtained from your bot's webhook subscription events (recipients must subscribe to the bot before receiving messages).</help>
+    </field>
+    <field>
+        <id>aili.viber.api_base_url</id>
+        <label>Viber API Base URL</label>
+        <type>text</type>
+        <help>Base URL for Rakuten Viber Bot API (default: https://chatapi.viber.com) or an official BSP / LAN Integration Relay URL. Requires Egress Mode restricted_external (allow https://chatapi.viber.com) or lan_only (LAN relay IP).</help>
+    </field>
+</form>

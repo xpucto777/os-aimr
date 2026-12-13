@@ -20,7 +20,16 @@ class TestUIFormsAndMenu(unittest.TestCase):
         form_files = sorted(_FORMS_DIR.glob("*.xml"))
         self.assertEqual(
             [p.name for p in form_files],
-            ["general.xml", "llm.xml", "notifications.xml", "schedules.xml", "sources.xml"],
+            [
+                "email.xml",
+                "general.xml",
+                "llm.xml",
+                "schedules.xml",
+                "sources.xml",
+                "telegram.xml",
+                "viber.xml",
+                "whatsapp.xml",
+            ],
         )
         missing: list[str] = []
         total_fields = 0

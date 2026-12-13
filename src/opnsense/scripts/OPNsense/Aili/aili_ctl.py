@@ -19,6 +19,8 @@ from engine import report_writer as _rw_mod
 from engine import state_store as _state_mod
 from llm import factory as _llm_factory_mod
 from notify.email_notifier import EmailNotifier
+from notify.telegram_notifier import TelegramNotifier
+from notify.viber_notifier import ViberNotifier
 from notify.whatsapp_notifier import WhatsAppNotifier
 
 
@@ -132,6 +134,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("audit")
     sub.add_parser("test-email")
     sub.add_parser("test-whatsapp")
+    sub.add_parser("test-telegram")
+    sub.add_parser("test-viber")
 
     p_tllm = sub.add_parser("test-llm")
     p_tllm.add_argument("profile_id")
@@ -186,6 +190,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "test-whatsapp":
         res = WhatsAppNotifier(cfg.whatsapp, secrets, guard).test_whatsapp()
         _state_mod.StateStore(cfg.db_dir).record_audit("test_whatsapp", actor="cli", outcome=res["status"], detail=res.get("detail", ""))
+        print(json.dumps(res))
+        return 0
+    if args.cmd == "test-telegram":
+        res = TelegramNotifier(cfg.telegram, secrets, guard).test_telegram()
+        _state_mod.StateStore(cfg.db_dir).record_audit("test_telegram", actor="cli", outcome=res["status"], detail=res.get("detail", ""))
+        print(json.dumps(res))
+        return 0
+    if args.cmd == "test-viber":
+        res = ViberNotifier(cfg.viber, secrets, guard).test_viber()
+        _state_mod.StateStore(cfg.db_dir).record_audit("test_viber", actor="cli", outcome=res["status"], detail=res.get("detail", ""))
         print(json.dumps(res))
         return 0
     if args.cmd == "events":

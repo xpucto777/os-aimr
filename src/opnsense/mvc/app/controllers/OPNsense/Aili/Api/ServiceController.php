@@ -62,4 +62,20 @@ class ServiceController extends ApiMutableServiceControllerBase
         }
         return $this->runJsonAction('aili test-whatsapp');
     }
+
+    public function testTelegramAction(): array
+    {
+        if (!$this->request->isPost()) {
+            return ['sent' => false, 'detail' => 'POST required'];
+        }
+        return $this->runJsonAction('aili test-telegram');
+    }
+
+    public function testViberAction(): array
+    {
+        if (!$this->request->isPost()) {
+            return ['sent' => false, 'detail' => 'POST required'];
+        }
+        return $this->runJsonAction('aili test-viber');
+    }
 }

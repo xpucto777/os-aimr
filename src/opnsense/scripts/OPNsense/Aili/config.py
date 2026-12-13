@@ -20,7 +20,19 @@ _UNIT_FACTORS = {
 }
 _VALID_EGRESS_MODES = {"offline", "lan_only", "restricted_external"}
 _VALID_OVERLAP = {"skip", "coalesce", "queue_one"}
-_VALID_ROUTING = {"off", "all", "critical_only"}
+_VALID_ROUTING = {"off", "all", "critical_only", "0", "1", "true", "false"}
+
+ROUTING_EVENT_TYPES: tuple[str, ...] = (
+    "system",
+    "security",
+    "nginx",
+    "summary_system",
+    "summary_security",
+    "daily",
+    "weekly",
+    "recommendations",
+    "critical_alerts",
+)
 
 DEFAULT_LOG_SOURCES: dict[str, str] = {
     "system": "/var/log/aili/sources/system/system_*.log",
@@ -90,13 +102,36 @@ class EmailConfig:
 @dataclass
 class WhatsAppConfig:
     enabled: bool = False
-    api_base_url: str = "https://graph.facebook.com/v21.0"
+    api_base_url: str = "https://graph.facebook.com/v27.0"
     waba_id: str = ""
     phone_number_id: str = ""
     access_token_env: str = "WHATSAPP_ACCESS_TOKEN"
     recipient_numbers: list[str] = field(default_factory=list)
-    template_name: str = "aili_alert"
+    template_name: str = "hello_world"
     template_language: str = "en_US"
+    timeout_seconds: int = 15
+    retries: int = 1
+
+
+@dataclass
+class TelegramConfig:
+    enabled: bool = False
+    api_base_url: str = "https://api.telegram.org"
+    bot_token_env: str = "TELEGRAM_BOT_TOKEN"
+    chat_ids: list[str] = field(default_factory=list)
+    parse_mode: str = "HTML"  # HTML | plain
+    disable_notification: bool = False
+    timeout_seconds: int = 15
+    retries: int = 1
+
+
+@dataclass
+class ViberConfig:
+    enabled: bool = False
+    api_base_url: str = "https://chatapi.viber.com"
+    auth_token_env: str = "VIBER_AUTH_TOKEN"
+    sender_name: str = "OPNsense AILI"
+    receiver_ids: list[str] = field(default_factory=list)
     timeout_seconds: int = 15
     retries: int = 1
 
@@ -104,8 +139,10 @@ class WhatsAppConfig:
 @dataclass
 class RoutingRule:
     event_type: str
-    email: str = "off"     # off|all|critical_only
-    whatsapp: str = "off"  # off|all|critical_only
+    email: str = "off"     # off|all|critical_only|0|1
+    whatsapp: str = "off"  # off|all|critical_only|0|1
+    telegram: str = "off"  # off|all|critical_only|0|1
+    viber: str = "off"     # off|all|critical_only|0|1
 
 
 @dataclass
@@ -129,6 +166,8 @@ class AiliConfig:
     llm_profiles: dict[str, LLMProfileConfig] = field(default_factory=dict)
     email: EmailConfig = field(default_factory=EmailConfig)
     whatsapp: WhatsAppConfig = field(default_factory=WhatsAppConfig)
+    telegram: TelegramConfig = field(default_factory=TelegramConfig)
+    viber: ViberConfig = field(default_factory=ViberConfig)
     routing: dict[str, RoutingRule] = field(default_factory=dict)
 
 
@@ -338,15 +377,36 @@ def load_config(path: str = DEFAULT_CONFIG_PATH) -> AiliConfig:
 
     wa_cfg = WhatsAppConfig(
         enabled=_parse_bool(_get("whatsapp", "enabled", "0"), False),
-        api_base_url=_get("whatsapp", "api_base_url", "https://graph.facebook.com/v21.0").strip(),
+        api_base_url=_get("whatsapp", "api_base_url", "https://graph.facebook.com/v27.0").strip(),
         waba_id=_get("whatsapp", "waba_id", "").strip(),
         phone_number_id=_get("whatsapp", "phone_number_id", "").strip(),
         access_token_env=_get("whatsapp", "access_token_env", "WHATSAPP_ACCESS_TOKEN").strip(),
         recipient_numbers=_split_list(_get("whatsapp", "recipient_numbers", "")),
-        template_name=_get("whatsapp", "template_name", "aili_alert").strip(),
+        template_name=_get("whatsapp", "template_name", "hello_world").strip(),
         template_language=_get("whatsapp", "template_language", "en_US").strip(),
         timeout_seconds=_parse_int(_get("whatsapp", "timeout_seconds", "15"), 15, 3, 120),
         retries=_parse_int(_get("whatsapp", "retries", "1"), 1, 0, 5),
+    )
+
+    tg_cfg = TelegramConfig(
+        enabled=_parse_bool(_get("telegram", "enabled", "0"), False),
+        api_base_url=_get("telegram", "api_base_url", "https://api.telegram.org").strip(),
+        bot_token_env=_get("telegram", "bot_token_env", "TELEGRAM_BOT_TOKEN").strip(),
+        chat_ids=_split_list(_get("telegram", "chat_ids", "")),
+        parse_mode=_get("telegram", "parse_mode", "HTML").strip(),
+        disable_notification=_parse_bool(_get("telegram", "disable_notification", "0"), False),
+        timeout_seconds=_parse_int(_get("telegram", "timeout_seconds", "15"), 15, 3, 120),
+        retries=_parse_int(_get("telegram", "retries", "1"), 1, 0, 5),
+    )
+
+    vb_cfg = ViberConfig(
+        enabled=_parse_bool(_get("viber", "enabled", "0"), False),
+        api_base_url=_get("viber", "api_base_url", "https://chatapi.viber.com").strip(),
+        auth_token_env=_get("viber", "auth_token_env", "VIBER_AUTH_TOKEN").strip(),
+        sender_name=_get("viber", "sender_name", "OPNsense AILI").strip()[:28],
+        receiver_ids=_split_list(_get("viber", "receiver_ids", "")),
+        timeout_seconds=_parse_int(_get("viber", "timeout_seconds", "15"), 15, 3, 120),
+        retries=_parse_int(_get("viber", "retries", "1"), 1, 0, 5),
     )
 
     routing: dict[str, RoutingRule] = {}
@@ -355,7 +415,15 @@ def load_config(path: str = DEFAULT_CONFIG_PATH) -> AiliConfig:
             parts = [p.strip().lower() for p in val.split(",") if p.strip()]
             em = parts[0] if len(parts) >= 1 and parts[0] in _VALID_ROUTING else "off"
             wa = parts[1] if len(parts) >= 2 and parts[1] in _VALID_ROUTING else "off"
-            routing[event_type.strip().lower()] = RoutingRule(event_type=event_type.strip().lower(), email=em, whatsapp=wa)
+            tg = parts[2] if len(parts) >= 3 and parts[2] in _VALID_ROUTING else "off"
+            vb = parts[3] if len(parts) >= 4 and parts[3] in _VALID_ROUTING else "off"
+            routing[event_type.strip().lower()] = RoutingRule(
+                event_type=event_type.strip().lower(),
+                email=em,
+                whatsapp=wa,
+                telegram=tg,
+                viber=vb,
+            )
 
     return AiliConfig(
         enabled=_parse_bool(_get("general", "enabled", "0"), False),
@@ -377,6 +445,8 @@ def load_config(path: str = DEFAULT_CONFIG_PATH) -> AiliConfig:
         llm_profiles=llm_profiles,
         email=email_cfg,
         whatsapp=wa_cfg,
+        telegram=tg_cfg,
+        viber=vb_cfg,
         routing=routing,
     )
 

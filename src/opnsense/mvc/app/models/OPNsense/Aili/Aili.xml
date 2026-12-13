@@ -151,21 +151,73 @@
         </email>
         <whatsapp>
             <enabled type="BooleanField"><Default>0</Default><Required>Y</Required></enabled>
-            <api_base_url type="TextField"><Default>https://graph.facebook.com/v21.0</Default><Required>N</Required></api_base_url>
+            <api_base_url type="TextField"><Default>https://graph.facebook.com/v27.0</Default><Required>N</Required></api_base_url>
             <waba_id type="TextField"><Default></Default><Required>N</Required></waba_id>
             <phone_number_id type="TextField"><Default></Default><Required>N</Required></phone_number_id>
             <access_token type="TextField"><Default></Default><Required>N</Required></access_token>
             <recipient_numbers type="TextField"><Default></Default><Required>N</Required></recipient_numbers>
-            <template_name type="TextField"><Default>aili_alert</Default><Required>N</Required></template_name>
+            <template_name type="TextField"><Default>hello_world</Default><Required>N</Required></template_name>
             <template_language type="TextField"><Default>en_US</Default><Required>N</Required></template_language>
         </whatsapp>
+        <telegram>
+            <enabled type="BooleanField"><Default>0</Default><Required>Y</Required></enabled>
+            <bot_token type="TextField"><Default></Default><Required>N</Required></bot_token>
+            <chat_ids type="TextField"><Default></Default><Required>N</Required></chat_ids>
+            <api_base_url type="TextField"><Default>https://api.telegram.org</Default><Required>N</Required></api_base_url>
+            <parse_mode type="OptionField">
+                <Default>HTML</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <HTML>HTML (escaped)</HTML>
+                    <plain>Plain Text</plain>
+                </OptionValues>
+            </parse_mode>
+            <disable_notification type="BooleanField"><Default>0</Default><Required>Y</Required></disable_notification>
+        </telegram>
+        <viber>
+            <enabled type="BooleanField"><Default>0</Default><Required>Y</Required></enabled>
+            <auth_token type="TextField"><Default></Default><Required>N</Required></auth_token>
+            <sender_name type="TextField"><Default>OPNsense AILI</Default><Required>N</Required></sender_name>
+            <receiver_ids type="TextField"><Default></Default><Required>N</Required></receiver_ids>
+            <api_base_url type="TextField"><Default>https://chatapi.viber.com</Default><Required>N</Required></api_base_url>
+        </viber>
         <routing>
-            <critical_alerts_email type="OptionField"><Default>off</Default><Required>Y</Required><OptionValues><off>Off</off><all>All</all><critical_only>Critical Only</critical_only></OptionValues></critical_alerts_email>
-            <critical_alerts_whatsapp type="OptionField"><Default>off</Default><Required>Y</Required><OptionValues><off>Off</off><all>All</all><critical_only>Critical Only</critical_only></OptionValues></critical_alerts_whatsapp>
-            <security_email type="OptionField"><Default>off</Default><Required>Y</Required><OptionValues><off>Off</off><all>All</all><critical_only>Critical Only</critical_only></OptionValues></security_email>
-            <security_whatsapp type="OptionField"><Default>off</Default><Required>Y</Required><OptionValues><off>Off</off><all>All</all><critical_only>Critical Only</critical_only></OptionValues></security_whatsapp>
-            <summary_email type="OptionField"><Default>off</Default><Required>Y</Required><OptionValues><off>Off</off><all>All</all><critical_only>Critical Only</critical_only></OptionValues></summary_email>
-            <summary_whatsapp type="OptionField"><Default>off</Default><Required>Y</Required><OptionValues><off>Off</off><all>All</all><critical_only>Critical Only</critical_only></OptionValues></summary_whatsapp>
+            <system_email type="BooleanField"><Default>0</Default><Required>Y</Required></system_email>
+            <system_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></system_whatsapp>
+            <system_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></system_telegram>
+            <system_viber type="BooleanField"><Default>0</Default><Required>Y</Required></system_viber>
+            <security_email type="BooleanField"><Default>0</Default><Required>Y</Required></security_email>
+            <security_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></security_whatsapp>
+            <security_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></security_telegram>
+            <security_viber type="BooleanField"><Default>0</Default><Required>Y</Required></security_viber>
+            <nginx_email type="BooleanField"><Default>0</Default><Required>Y</Required></nginx_email>
+            <nginx_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></nginx_whatsapp>
+            <nginx_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></nginx_telegram>
+            <nginx_viber type="BooleanField"><Default>0</Default><Required>Y</Required></nginx_viber>
+            <summary_system_email type="BooleanField"><Default>0</Default><Required>Y</Required></summary_system_email>
+            <summary_system_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></summary_system_whatsapp>
+            <summary_system_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></summary_system_telegram>
+            <summary_system_viber type="BooleanField"><Default>0</Default><Required>Y</Required></summary_system_viber>
+            <summary_security_email type="BooleanField"><Default>0</Default><Required>Y</Required></summary_security_email>
+            <summary_security_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></summary_security_whatsapp>
+            <summary_security_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></summary_security_telegram>
+            <summary_security_viber type="BooleanField"><Default>0</Default><Required>Y</Required></summary_security_viber>
+            <daily_email type="BooleanField"><Default>0</Default><Required>Y</Required></daily_email>
+            <daily_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></daily_whatsapp>
+            <daily_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></daily_telegram>
+            <daily_viber type="BooleanField"><Default>0</Default><Required>Y</Required></daily_viber>
+            <weekly_email type="BooleanField"><Default>0</Default><Required>Y</Required></weekly_email>
+            <weekly_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></weekly_whatsapp>
+            <weekly_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></weekly_telegram>
+            <weekly_viber type="BooleanField"><Default>0</Default><Required>Y</Required></weekly_viber>
+            <recommendations_email type="BooleanField"><Default>0</Default><Required>Y</Required></recommendations_email>
+            <recommendations_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></recommendations_whatsapp>
+            <recommendations_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></recommendations_telegram>
+            <recommendations_viber type="BooleanField"><Default>0</Default><Required>Y</Required></recommendations_viber>
+            <critical_alerts_email type="BooleanField"><Default>0</Default><Required>Y</Required></critical_alerts_email>
+            <critical_alerts_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></critical_alerts_whatsapp>
+            <critical_alerts_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></critical_alerts_telegram>
+            <critical_alerts_viber type="BooleanField"><Default>0</Default><Required>Y</Required></critical_alerts_viber>
         </routing>
     </items>
 </model>
