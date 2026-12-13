@@ -1,0 +1,8 @@
+#!/bin/sh
+rm -f /usr/local/etc/syslog-ng.conf.d/syslog-ng-aili.conf
+rm -f /usr/local/etc/newsyslog.conf.d/aili.conf
+if pgrep -q syslog-ng; then
+    service syslog-ng reload >/dev/null 2>&1 || true
+fi
+service configd restart >/dev/null 2>&1 || true
+echo "os-aili removed. Historical reports under /var/log/aili/ were preserved."

@@ -1,0 +1,31 @@
+#!/bin/sh
+set -e
+
+mkdir -p /usr/local/etc/aili /usr/local/etc/newsyslog.conf.d /var/db/aili /var/log/aili/sources
+for cat in system security nginx summary recommendations alerts archive; do
+    mkdir -p "/var/log/aili/${cat}"
+    chown -R _aili:_aili "/var/log/aili/${cat}"
+    chmod 0750 "/var/log/aili/${cat}"
+done
+chown root:_aili /usr/local/etc/aili /var/log/aili/sources /var/log/aili
+chmod 0750 /usr/local/etc/aili /var/log/aili/sources /var/log/aili
+chown -R _aili:_aili /var/db/aili
+chmod 0750 /var/db/aili
+chmod 0755 /usr/local/etc/rc.d/aili || true
+chmod 0755 /usr/local/opnsense/scripts/OPNsense/Aili/ailid.py || true
+chmod 0755 /usr/local/opnsense/scripts/OPNsense/Aili/aili_ctl.py || true
+
+service configd restart >/dev/null 2>&1 || true
+configctl template reload OPNsense/Aili >/dev/null 2>&1 || true
+if [ -f /usr/local/etc/aili/aili.conf ]; then
+    chown root:_aili /usr/local/etc/aili/aili.conf
+    chmod 0640 /usr/local/etc/aili/aili.conf
+fi
+if [ -f /usr/local/etc/aili/secrets.env ]; then
+    chown root:_aili /usr/local/etc/aili/secrets.env
+    chmod 0640 /usr/local/etc/aili/secrets.env
+fi
+if pgrep -q syslog-ng; then
+    service syslog-ng reload >/dev/null 2>&1 || true
+fi
+echo "os-aili installed. Default mode: disabled & offline. Configure under Services -> AI Log Intelligence."
