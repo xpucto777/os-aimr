@@ -1,0 +1,43 @@
+#!/bin/sh
+
+# PROVIDE: aili
+# REQUIRE: DAEMON syslog_ng
+# BEFORE: LOGIN
+# KEYWORD: shutdown
+
+. /etc/rc.subr
+
+name="aili"
+rcvar="aili_enable"
+
+load_rc_config "${name}"
+
+: "${aili_enable:=NO}"
+: "${aili_user:=_aili}"
+: "${aili_config:=/usr/local/etc/aili/aili.conf}"
+: "${aili_pidfile:=/var/run/aili.pid}"
+
+pidfile="${aili_pidfile}"
+procname="/usr/local/bin/python3"
+command="/usr/sbin/daemon"
+command_args="-f -u ${aili_user} -P ${pidfile} -t aili /usr/local/bin/python3 /usr/local/opnsense/scripts/OPNsense/Aili/ailid.py --config ${aili_config}"
+start_precmd="aili_prestart"
+
+aili_prestart()
+{
+    mkdir -p /var/db/aili /var/log/aili
+    for cat in system security nginx summary recommendations alerts archive; do
+        mkdir -p "/var/log/aili/${cat}"
+    done
+    chown -R "${aili_user}:${aili_user}" /var/db/aili
+    chmod 0750 /var/db/aili
+    for cat in system security nginx summary recommendations alerts archive; do
+        chown -R "${aili_user}:${aili_user}" "/var/log/aili/${cat}"
+        chmod 0750 "/var/log/aili/${cat}"
+    done
+    mkdir -p /var/log/aili/sources
+    chown root:"${aili_user}" /var/log/aili/sources
+    chmod 0750 /var/log/aili/sources
+}
+
+run_rc_command "$1"

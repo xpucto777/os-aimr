@@ -1,0 +1,138 @@
+<form>
+    <field>
+        <id>aili.general.enabled</id>
+        <label>Enable AI Log Intelligence</label>
+        <type>checkbox</type>
+        <help>Enable the strictly read-only monitoring daemon under unprivileged user _aili.</help>
+    </field>
+    <field>
+        <id>aili.general.egress_mode</id>
+        <label>Egress Mode</label>
+        <type>dropdown</type>
+        <help>offline blocks all outbound connections (default). lan_only allows only explicitly configured RFC1918/LAN origins. restricted_external allows explicit origins only.</help>
+    </field>
+    <field>
+        <id>aili.general.allowed_endpoints</id>
+        <label>Allowed Endpoints</label>
+        <type>text</type>
+        <help>Comma-separated allowed origins (e.g. http://192.168.10.70:11434).</help>
+    </field>
+    <field>
+        <id>aili.general.ollama_url</id>
+        <label>Local Ollama URL</label>
+        <type>text</type>
+        <help>Optional LAN Ollama endpoint (must also be listed in Allowed Endpoints). Zero tool/function calling is ever used.</help>
+    </field>
+    <field>
+        <id>aili.general.ollama_model</id>
+        <label>Ollama Model</label>
+        <type>text</type>
+        <help>Model tag to request for optional local log enrichment (e.g. qwen2.5:7b).</help>
+    </field>
+    <field>
+        <id>aili.general.ollama_timeout</id>
+        <label>Ollama Timeout (seconds)</label>
+        <type>text</type>
+        <help>Bounded HTTP timeout before falling back to deterministic reporting (5-300).</help>
+    </field>
+    <field>
+        <id>aili.general.max_context_bytes</id>
+        <label>Max Context Bytes</label>
+        <type>text</type>
+        <help>Maximum UTF-8 bytes sent in any untrusted-log prompt (4096-262144).</help>
+    </field>
+    <field>
+        <id>aili.general.retention_days</id>
+        <label>Report Retention (days)</label>
+        <type>text</type>
+        <help>Delete non-archive reports older than this many days (1-365).</help>
+    </field>
+    <field>
+        <id>aili.general.max_reports_per_category</id>
+        <label>Max Reports Per Category</label>
+        <type>text</type>
+        <help>Maximum report triplets retained per category (10-5000).</help>
+    </field>
+    <field>
+        <id>aili.general.global_concurrency</id>
+        <label>Global Concurrency Limit</label>
+        <type>text</type>
+        <help>Maximum simultaneous scheduler worker tasks (1-8).</help>
+    </field>
+    <field>
+        <id>aili.schedules.collect_interval</id>
+        <label>Collect Interval</label>
+        <type>text</type>
+        <help>Numeric interval for log collection and deterministic rules.</help>
+    </field>
+    <field>
+        <id>aili.schedules.collect_unit</id>
+        <label>Collect Unit</label>
+        <type>dropdown</type>
+    </field>
+    <field>
+        <id>aili.schedules.collect_overlap</id>
+        <label>Collect Overlap Policy</label>
+        <type>dropdown</type>
+    </field>
+    <field>
+        <id>aili.schedules.security_interval</id>
+        <label>Security Report Interval</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>aili.schedules.security_unit</id>
+        <label>Security Report Unit</label>
+        <type>dropdown</type>
+    </field>
+    <field>
+        <id>aili.schedules.security_overlap</id>
+        <label>Security Overlap Policy</label>
+        <type>dropdown</type>
+    </field>
+    <field>
+        <id>aili.schedules.system_interval</id>
+        <label>System Report Interval</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>aili.schedules.system_unit</id>
+        <label>System Report Unit</label>
+        <type>dropdown</type>
+    </field>
+    <field>
+        <id>aili.schedules.system_overlap</id>
+        <label>System Overlap Policy</label>
+        <type>dropdown</type>
+    </field>
+    <field>
+        <id>aili.schedules.summary_interval</id>
+        <label>Summary Report Interval</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>aili.schedules.summary_unit</id>
+        <label>Summary Report Unit</label>
+        <type>dropdown</type>
+    </field>
+    <field>
+        <id>aili.schedules.summary_overlap</id>
+        <label>Summary Overlap Policy</label>
+        <type>dropdown</type>
+    </field>
+    <field>
+        <id>aili.schedules.recommendations_interval</id>
+        <label>Recommendations Interval</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>aili.schedules.recommendations_unit</id>
+        <label>Recommendations Unit</label>
+        <type>dropdown</type>
+    </field>
+    <field>
+        <id>aili.schedules.recommendations_overlap</id>
+        <label>Recommendations Overlap Policy</label>
+        <type>dropdown</type>
+    </field>
+</form>

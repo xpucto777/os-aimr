@@ -1,0 +1,4 @@
+aili.conf:/usr/local/etc/aili/aili.conf
+secrets.env:/usr/local/etc/aili/secrets.env
+rc.conf.d:/etc/rc.conf.d/aili
+syslog-ng-aili.conf:/usr/local/etc/syslog-ng.conf.d/syslog-ng-aili.conf

@@ -1,0 +1,191 @@
+<model>
+    <mount>//OPNsense/Aili</mount>
+    <version>1.0.0</version>
+    <description>OPNsense AI Log Intelligence (strictly read-only monitoring and reporting)</description>
+    <items>
+        <general>
+            <enabled type="BooleanField">
+                <Default>0</Default>
+                <Required>Y</Required>
+            </enabled>
+            <egress_mode type="OptionField">
+                <Default>offline</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <offline>Offline (block all outbound)</offline>
+                    <lan_only>LAN Only (RFC1918 allowlist)</lan_only>
+                    <restricted_external>Restricted External (explicit allowlist)</restricted_external>
+                </OptionValues>
+            </egress_mode>
+            <allowed_endpoints type="TextField">
+                <Default></Default>
+                <Required>N</Required>
+            </allowed_endpoints>
+            <ollama_url type="TextField">
+                <Default></Default>
+                <Required>N</Required>
+            </ollama_url>
+            <ollama_model type="TextField">
+                <Default>qwen2.5:7b</Default>
+                <Required>Y</Required>
+            </ollama_model>
+            <ollama_timeout type="IntegerField">
+                <Default>30</Default>
+                <MinimumValue>5</MinimumValue>
+                <MaximumValue>300</MaximumValue>
+                <Required>Y</Required>
+            </ollama_timeout>
+            <max_context_bytes type="IntegerField">
+                <Default>32768</Default>
+                <MinimumValue>4096</MinimumValue>
+                <MaximumValue>262144</MaximumValue>
+                <Required>Y</Required>
+            </max_context_bytes>
+            <retention_days type="IntegerField">
+                <Default>30</Default>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>365</MaximumValue>
+                <Required>Y</Required>
+            </retention_days>
+            <max_reports_per_category type="IntegerField">
+                <Default>200</Default>
+                <MinimumValue>10</MinimumValue>
+                <MaximumValue>5000</MaximumValue>
+                <Required>Y</Required>
+            </max_reports_per_category>
+            <global_concurrency type="IntegerField">
+                <Default>2</Default>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>8</MaximumValue>
+                <Required>Y</Required>
+            </global_concurrency>
+        </general>
+        <schedules>
+            <collect_interval type="IntegerField">
+                <Default>60</Default>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>86400</MaximumValue>
+                <Required>Y</Required>
+            </collect_interval>
+            <collect_unit type="OptionField">
+                <Default>seconds</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <seconds>Seconds</seconds>
+                    <minutes>Minutes</minutes>
+                    <hours>Hours</hours>
+                    <days>Days</days>
+                </OptionValues>
+            </collect_unit>
+            <collect_overlap type="OptionField">
+                <Default>skip</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <skip>Skip</skip>
+                    <coalesce>Coalesce</coalesce>
+                    <queue_one>Queue One</queue_one>
+                </OptionValues>
+            </collect_overlap>
+            <security_interval type="IntegerField">
+                <Default>5</Default>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>86400</MaximumValue>
+                <Required>Y</Required>
+            </security_interval>
+            <security_unit type="OptionField">
+                <Default>minutes</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <seconds>Seconds</seconds>
+                    <minutes>Minutes</minutes>
+                    <hours>Hours</hours>
+                    <days>Days</days>
+                </OptionValues>
+            </security_unit>
+            <security_overlap type="OptionField">
+                <Default>skip</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <skip>Skip</skip>
+                    <coalesce>Coalesce</coalesce>
+                    <queue_one>Queue One</queue_one>
+                </OptionValues>
+            </security_overlap>
+            <system_interval type="IntegerField">
+                <Default>5</Default>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>86400</MaximumValue>
+                <Required>Y</Required>
+            </system_interval>
+            <system_unit type="OptionField">
+                <Default>minutes</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <seconds>Seconds</seconds>
+                    <minutes>Minutes</minutes>
+                    <hours>Hours</hours>
+                    <days>Days</days>
+                </OptionValues>
+            </system_unit>
+            <system_overlap type="OptionField">
+                <Default>skip</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <skip>Skip</skip>
+                    <coalesce>Coalesce</coalesce>
+                    <queue_one>Queue One</queue_one>
+                </OptionValues>
+            </system_overlap>
+            <summary_interval type="IntegerField">
+                <Default>15</Default>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>86400</MaximumValue>
+                <Required>Y</Required>
+            </summary_interval>
+            <summary_unit type="OptionField">
+                <Default>minutes</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <seconds>Seconds</seconds>
+                    <minutes>Minutes</minutes>
+                    <hours>Hours</hours>
+                    <days>Days</days>
+                </OptionValues>
+            </summary_unit>
+            <summary_overlap type="OptionField">
+                <Default>coalesce</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <skip>Skip</skip>
+                    <coalesce>Coalesce</coalesce>
+                    <queue_one>Queue One</queue_one>
+                </OptionValues>
+            </summary_overlap>
+            <recommendations_interval type="IntegerField">
+                <Default>30</Default>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>86400</MaximumValue>
+                <Required>Y</Required>
+            </recommendations_interval>
+            <recommendations_unit type="OptionField">
+                <Default>minutes</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <seconds>Seconds</seconds>
+                    <minutes>Minutes</minutes>
+                    <hours>Hours</hours>
+                    <days>Days</days>
+                </OptionValues>
+            </recommendations_unit>
+            <recommendations_overlap type="OptionField">
+                <Default>coalesce</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <skip>Skip</skip>
+                    <coalesce>Coalesce</coalesce>
+                    <queue_one>Queue One</queue_one>
+                </OptionValues>
+            </recommendations_overlap>
+        </schedules>
+    </items>
+</model>

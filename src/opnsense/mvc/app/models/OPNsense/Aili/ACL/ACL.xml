@@ -1,0 +1,12 @@
+<acl>
+    <page-services-aili>
+        <name>WebCfg - Services: AI Log Intelligence</name>
+        <description>Allow access to Services: AI Log Intelligence (strictly read-only monitoring).</description>
+        <patterns>
+            <pattern>ui/aili/*</pattern>
+            <pattern>api/aili/service/*</pattern>
+            <pattern>api/aili/settings/*</pattern>
+            <pattern>api/aili/reports/*</pattern>
+        </patterns>
+    </page-services-aili>
+</acl>
