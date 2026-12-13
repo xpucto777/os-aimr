@@ -1,6 +1,11 @@
+<ul class="nav nav-tabs __mb">
+    <li><a href="/ui/aili/index/reports">{{ lang._('Local Reports') }}</a></li>
+    <li class="active"><a href="/ui/aili/index/events">{{ lang._('Security Events') }}</a></li>
+    <li><a href="/ui/aili/index/recommendations">{{ lang._('Recommendations') }}</a></li>
+</ul>
 <div class="content-box __mb">
     <div class="content-box-main">
-        <h3>{{ lang._('AI Log Intelligence — Security Events & Delivery History') }}</h3>
+        <h3>{{ lang._('AI Monitoring and Reporting — Security Events & Delivery History') }}</h3>
         <hr/>
         <h4>{{ lang._('Deterministic & Hybrid Alerts') }}</h4>
         <table class="table table-condensed table-striped">

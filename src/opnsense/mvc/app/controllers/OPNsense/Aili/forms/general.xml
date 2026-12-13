@@ -1,61 +1,68 @@
 <form>
     <field>
         <id>aili.general.enabled</id>
-        <label>Enable AI Log Intelligence</label>
+        <label>Enable AI Monitoring and Reporting</label>
         <type>checkbox</type>
-        <help>Enable the strictly read-only monitoring daemon under unprivileged user _aili.</help>
+        <help>Enable the strictly read-only monitoring daemon running as unprivileged user _aili (UID/GID 978). Leave disabled until sources and egress settings are reviewed. Default: unchecked (disabled).</help>
     </field>
     <field>
         <id>aili.general.egress_mode</id>
         <label>Egress Mode</label>
         <type>dropdown</type>
-        <help>offline blocks all outbound connections (default). lan_only allows only explicitly configured RFC1918/LAN origins. restricted_external allows explicit origins only.</help>
+        <help>Controls outbound network access from AILI only (never affects OPNsense core traffic). offline (default): blocks all outbound connections. lan_only: allows only RFC1918/ULA/loopback IP literals listed in Allowed Endpoints (e.g. http://192.168.10.70:11434). restricted_external: allows only exact origins listed in Allowed Endpoints with strict TLS verification.</help>
     </field>
     <field>
         <id>aili.general.allowed_endpoints</id>
         <label>Allowed Endpoints</label>
         <type>text</type>
-        <help>Comma-separated allowed origins (e.g. http://192.168.10.70:11434).</help>
+        <help>Comma-separated list of explicitly permitted origins (scheme://host:port) required for lan_only and restricted_external modes. Examples: http://192.168.10.70:11434 (LAN Ollama), https://api.openai.com (cloud LLM), https://graph.facebook.com (Meta WhatsApp Cloud API), or 192.168.10.25:587 (LAN SMTP relay).</help>
     </field>
     <field>
         <id>aili.general.ollama_url</id>
         <label>Legacy Ollama URL</label>
         <type>text</type>
-        <help>Optional LAN Ollama endpoint (must also be listed in Allowed Endpoints).</help>
+        <help>Optional fallback URL for a local/LAN Ollama server (e.g. http://192.168.10.70:11434). Prefer configuring the LLM Providers tab instead. Requires Egress Mode set to lan_only and the exact origin listed in Allowed Endpoints.</help>
     </field>
     <field>
         <id>aili.general.ollama_model</id>
         <label>Legacy Ollama Model</label>
         <type>text</type>
+        <help>Model tag used if Legacy Ollama URL is set (e.g. qwen2.5:7b, llama3.1:8b). Prefer configuring the LLM Providers tab for full control. Default: qwen2.5:7b.</help>
     </field>
     <field>
         <id>aili.general.max_context_bytes</id>
         <label>Max Context Bytes</label>
         <type>text</type>
+        <help>Maximum UTF-8 byte size of sanitized, nonce-framed log payloads sent to any LLM provider. Lower values reduce latency and token usage; higher values include more events per report. Recommended: 16384–65536 (valid range: 4096–262144, default: 32768).</help>
     </field>
     <field>
         <id>aili.general.retention_days</id>
         <label>Report Retention (days)</label>
         <type>text</type>
+        <help>Automatically removes non-archive AILI reports (JSON, TXT, HTML triplets) older than this many days while always preserving latest.json. Never touches core OPNsense logs. Valid range: 1–365 (default: 30).</help>
     </field>
     <field>
         <id>aili.general.max_reports_per_category</id>
         <label>Max Reports Per Category</label>
         <type>text</type>
+        <help>Maximum number of report triplets retained per category (system, security, nginx, summary, alerts, recommendations). Oldest reports are pruned first. Valid range: 10–5000 (default: 200).</help>
     </field>
     <field>
         <id>aili.general.disk_quota_mb</id>
         <label>AILI Report Disk Quota (MB)</label>
         <type>text</type>
+        <help>Hard disk usage cap in megabytes for AILI reports under /var/log/aili/. When exceeded, oldest archive and report files are pruned first (source logs are never touched). Valid range: 16–10240 (default: 256).</help>
     </field>
     <field>
         <id>aili.general.global_concurrency</id>
         <label>Global Concurrency Limit</label>
         <type>text</type>
+        <help>Maximum number of scheduled AILI worker tasks allowed to execute simultaneously. Keep at 1–2 on small appliances or single-GPU LAN Ollama hosts to prevent overload. Valid range: 1–8 (default: 2).</help>
     </field>
     <field>
         <id>aili.general.batch_size</id>
         <label>Batch Size (max deduped events)</label>
         <type>text</type>
+        <help>Maximum number of deduplicated log events retained per collection cycle for deterministic rules and LLM analysis. Larger batches increase memory usage. Valid range: 50–5000 (default: 500).</help>
     </field>
 </form>

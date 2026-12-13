@@ -19,15 +19,40 @@
     <div id="tab-llm" class="tab-pane fade content-box-main">
         {{ partial("layout_partials/base_form", ['fields': formLlmSettings, 'id': 'frm_llm_settings']) }}
         <hr/>
-        <button id="btnTestLlm" class="btn btn-info" type="button"><i class="fa fa-plug"></i> {{ lang._('Test LLM Connection') }}</button>
-        <span id="testLlmResult" style="margin-left:10px;"></span>
+        <div class="row">
+            <div class="col-md-12">
+                <button id="btnTestLlm" class="btn btn-primary" type="button">
+                    <i id="spinTestLlm" class="fa fa-plug"></i> {{ lang._('Test LLM Connection') }}
+                </button>
+                <span class="text-muted" style="margin-left:10px;">
+                    <i class="fa fa-info-circle"></i>
+                    {{ lang._('Tests use the currently applied configuration. Click Apply after making edits before testing.') }}
+                </span>
+                <div id="testLlmAlert" class="alert" role="alert" style="display:none;margin-top:12px;"></div>
+            </div>
+        </div>
     </div>
     <div id="tab-notifications" class="tab-pane fade content-box-main">
         {{ partial("layout_partials/base_form", ['fields': formNotificationsSettings, 'id': 'frm_notifications_settings']) }}
         <hr/>
-        <button id="btnTestEmail" class="btn btn-info" type="button"><i class="fa fa-envelope"></i> {{ lang._('Send Test Email') }}</button>
-        <button id="btnTestWhatsapp" class="btn btn-info" type="button" style="margin-left:6px;"><i class="fa fa-comment"></i> {{ lang._('Send Test WhatsApp') }}</button>
-        <span id="testNotifResult" style="margin-left:10px;"></span>
+        <p class="text-muted">
+            <i class="fa fa-info-circle"></i>
+            {{ lang._('Notification tests use the currently applied configuration and enforce egress_guard.py. Click Apply after editing settings before running a test. Passwords and access tokens are never displayed.') }}
+        </p>
+        <div class="row">
+            <div class="col-md-6">
+                <button id="btnTestEmail" class="btn btn-primary" type="button">
+                    <i id="spinTestEmail" class="fa fa-envelope"></i> {{ lang._('Send Test Email') }}
+                </button>
+                <div id="testEmailAlert" class="alert" role="alert" style="display:none;margin-top:12px;"></div>
+            </div>
+            <div class="col-md-6">
+                <button id="btnTestWhatsapp" class="btn btn-primary" type="button">
+                    <i id="spinTestWhatsapp" class="fa fa-comment"></i> {{ lang._('Send Test WhatsApp') }}
+                </button>
+                <div id="testWhatsappAlert" class="alert" role="alert" style="display:none;margin-top:12px;"></div>
+            </div>
+        </div>
     </div>
     <div id="tab-audit" class="tab-pane fade content-box-main">
         <pre id="ailiAuditViewer" style="max-height:420px;overflow:auto;">Loading audit trail...</pre>
@@ -71,24 +96,61 @@ $(document).ready(function() {
         }
     });
 
+    function showResult($el, ok, text) {
+        $el.removeClass('alert-success alert-danger alert-warning')
+           .addClass(ok ? 'alert-success' : 'alert-danger')
+           .text(text)
+           .show();
+    }
+
+    function setSpin($icon, baseClass, spinning) {
+        $icon.removeClass(baseClass + ' fa-spinner fa-spin')
+             .addClass(spinning ? 'fa-spinner fa-spin' : baseClass);
+    }
+
     $('#btnTestLlm').click(function() {
-        $('#testLlmResult').text('Testing...');
+        var $btn = $(this).prop('disabled', true);
+        var $icon = $('#spinTestLlm');
+        var $alert = $('#testLlmAlert').hide();
+        setSpin($icon, 'fa-plug', true);
         ajaxCall('/api/aili/service/testLlm/primary', {}, function(res) {
-            $('#testLlmResult').text(res.ok ? ('OK (' + res.latency_ms + ' ms)') : ('FAILED: ' + (res.reason || res.egress)));
+            setSpin($icon, 'fa-plug', false);
+            $btn.prop('disabled', false);
+            if (res && res.ok) {
+                showResult($alert, true, 'Connected to ' + (res.provider || 'LLM') + ' (' + (res.model || '') + ') in ' + (res.latency_ms || 0) + ' ms [HTTP ' + (res.http_status || 200) + '].');
+            } else {
+                var detail = (res && (res.reason || res.egress || res.raw)) ? (res.reason || res.egress || res.raw) : 'Connection failed.';
+                var egressNote = (res && res.egress) ? ' [egress: ' + res.egress + ']' : '';
+                showResult($alert, false, 'LLM test failed: ' + detail + egressNote);
+            }
         });
     });
 
     $('#btnTestEmail').click(function() {
-        $('#testNotifResult').text('Sending test email...');
+        var $btn = $(this).prop('disabled', true);
+        var $icon = $('#spinTestEmail');
+        var $alert = $('#testEmailAlert').hide();
+        setSpin($icon, 'fa-envelope', true);
         ajaxCall('/api/aili/service/testEmail', {}, function(res) {
-            $('#testNotifResult').text('Email: ' + (res.status || 'unknown') + ' — ' + (res.detail || ''));
+            setSpin($icon, 'fa-envelope', false);
+            $btn.prop('disabled', false);
+            var status = (res && res.status) ? res.status : 'error';
+            var detail = (res && (res.detail || res.raw)) ? (res.detail || res.raw) : 'No response.';
+            showResult($alert, !!(res && res.sent), 'Email [' + status + ']: ' + detail);
         });
     });
 
     $('#btnTestWhatsapp').click(function() {
-        $('#testNotifResult').text('Sending test WhatsApp...');
+        var $btn = $(this).prop('disabled', true);
+        var $icon = $('#spinTestWhatsapp');
+        var $alert = $('#testWhatsappAlert').hide();
+        setSpin($icon, 'fa-comment', true);
         ajaxCall('/api/aili/service/testWhatsapp', {}, function(res) {
-            $('#testNotifResult').text('WhatsApp: ' + (res.status || 'unknown') + ' — ' + (res.detail || ''));
+            setSpin($icon, 'fa-comment', false);
+            $btn.prop('disabled', false);
+            var status = (res && res.status) ? res.status : 'error';
+            var detail = (res && (res.detail || res.raw)) ? (res.detail || res.raw) : 'No response.';
+            showResult($alert, !!(res && res.sent), 'WhatsApp [' + status + ']: ' + detail);
         });
     });
 

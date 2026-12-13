@@ -1,8 +1,13 @@
+<ul class="nav nav-tabs __mb">
+    <li class="active"><a href="/ui/aili/index/reports">{{ lang._('Local Reports') }}</a></li>
+    <li><a href="/ui/aili/index/events">{{ lang._('Security Events') }}</a></li>
+    <li><a href="/ui/aili/index/recommendations">{{ lang._('Recommendations') }}</a></li>
+</ul>
 <div class="content-box __mb">
     <div class="content-box-main">
         <div class="row">
             <div class="col-md-5">
-                <h3>{{ lang._('AI Log Intelligence — Reports') }}</h3>
+                <h3>{{ lang._('AI Monitoring and Reporting — Reports') }}</h3>
             </div>
             <div class="col-md-7 text-right">
                 <select id="ailiCategory" class="form-control" style="display:inline-block;width:auto;">

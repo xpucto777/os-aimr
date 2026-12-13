@@ -1,11 +1,56 @@
 <form>
-    <field><id>aili.sources.enable_system</id><label>System Log (mirrored read-only)</label><type>checkbox</type></field>
-    <field><id>aili.sources.enable_filter</id><label>Firewall Filter Log (mirrored read-only)</label><type>checkbox</type></field>
-    <field><id>aili.sources.enable_audit</id><label>Audit / Auth Log (mirrored read-only)</label><type>checkbox</type></field>
-    <field><id>aili.sources.enable_resolver</id><label>Unbound Resolver Log (mirrored read-only)</label><type>checkbox</type></field>
-    <field><id>aili.sources.enable_configd</id><label>Configd Log (mirrored read-only)</label><type>checkbox</type></field>
-    <field><id>aili.sources.enable_lighttpd</id><label>Lighttpd WebGUI Log (mirrored read-only)</label><type>checkbox</type></field>
-    <field><id>aili.sources.enable_suricata</id><label>Suricata eve.json (optional)</label><type>checkbox</type></field>
-    <field><id>aili.sources.enable_nginx</id><label>Nginx Access Log (optional)</label><type>checkbox</type></field>
-    <field><id>aili.sources.custom_nginx_path</id><label>Custom Nginx Log Path</label><type>text</type><help>Optional read-only path (e.g. /var/log/nginx/access.log).</help></field>
+    <field>
+        <id>aili.sources.enable_system</id>
+        <label>System Log (mirrored read-only)</label>
+        <type>checkbox</type>
+        <help>Monitor general OPNsense system, kernel, and daemon events mirrored read-only to /var/log/aili/sources/system/ (0640 root:_aili). Core /var/log/system permissions are never modified. Default: enabled.</help>
+    </field>
+    <field>
+        <id>aili.sources.enable_filter</id>
+        <label>Firewall Filter Log (mirrored read-only)</label>
+        <type>checkbox</type>
+        <help>Monitor pf/filterlog pass/block events mirrored read-only to /var/log/aili/sources/filter/ (0640 root:_aili). Core /var/log/filter permissions are never modified. Default: enabled.</help>
+    </field>
+    <field>
+        <id>aili.sources.enable_audit</id>
+        <label>Audit / Auth Log (mirrored read-only)</label>
+        <type>checkbox</type>
+        <help>Monitor SSH and WebGUI authentication events (sshd-session, login failures, sudo) mirrored read-only to /var/log/aili/sources/audit/. Used by ssh_auth_burst and webgui_auth_burst rules. Default: enabled.</help>
+    </field>
+    <field>
+        <id>aili.sources.enable_resolver</id>
+        <label>Unbound Resolver Log (mirrored read-only)</label>
+        <type>checkbox</type>
+        <help>Monitor Unbound DNS resolver events mirrored read-only to /var/log/aili/sources/resolver/ (0640 root:_aili). Core /var/log/resolver permissions are never modified. Default: enabled.</help>
+    </field>
+    <field>
+        <id>aili.sources.enable_configd</id>
+        <label>Configd Log (mirrored read-only)</label>
+        <type>checkbox</type>
+        <help>Monitor OPNsense configd service action and template events mirrored read-only to /var/log/aili/sources/configd/. Useful for spotting unexpected configuration errors. Default: enabled.</help>
+    </field>
+    <field>
+        <id>aili.sources.enable_lighttpd</id>
+        <label>Lighttpd WebGUI Log (mirrored read-only)</label>
+        <type>checkbox</type>
+        <help>Monitor OPNsense WebGUI lighttpd daemon events mirrored read-only to /var/log/aili/sources/lighttpd/. Core /var/log/lighttpd permissions are never modified. Default: enabled.</help>
+    </field>
+    <field>
+        <id>aili.sources.enable_suricata</id>
+        <label>Suricata eve.json (optional)</label>
+        <type>checkbox</type>
+        <help>Read Suricata IDS/IPS JSON alerts from /var/log/suricata/eve.json if installed and readable by _aili. If Suricata is absent or unreadable, AILI cleanly records source_unavailable without failing. Default: enabled.</help>
+    </field>
+    <field>
+        <id>aili.sources.enable_nginx</id>
+        <label>Nginx Access Log (optional)</label>
+        <type>checkbox</type>
+        <help>Read Nginx reverse-proxy access logs to detect HTTP 5xx spikes and path-traversal/injection probes. If Nginx is not installed, AILI cleanly records source_unavailable. Default: enabled.</help>
+    </field>
+    <field>
+        <id>aili.sources.custom_nginx_path</id>
+        <label>Custom Nginx Log Path</label>
+        <type>text</type>
+        <help>Optional absolute path or glob pattern for Nginx access logs (e.g. /var/log/nginx/access.log or /var/log/nginx/*.log). Must be readable by user _aili; leave blank to use the default /var/log/nginx/access.log.</help>
+    </field>
 </form>

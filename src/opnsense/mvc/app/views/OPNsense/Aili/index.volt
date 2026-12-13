@@ -2,7 +2,7 @@
     <div class="content-box-main">
         <div class="row">
             <div class="col-md-7">
-                <h3>{{ lang._('AI Log Intelligence — Dashboard') }}</h3>
+                <h3>{{ lang._('AI Monitoring and Reporting — Dashboard') }}</h3>
                 <p class="text-muted">
                     {{ lang._('Strictly read-only monitoring & reporting. Zero shell execution, zero firewall API access, zero LLM tool calling.') }}
                 </p>

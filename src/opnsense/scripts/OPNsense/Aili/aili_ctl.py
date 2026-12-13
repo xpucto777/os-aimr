@@ -177,17 +177,17 @@ def main(argv: list[str] | None = None) -> int:
         res = _llm_factory_mod.test_provider_connection(cfg, secrets, guard, args.profile_id)
         _state_mod.StateStore(cfg.db_dir).record_audit("test_llm", actor="cli", outcome="ok" if res.get("ok") else "fail", detail=args.profile_id)
         print(json.dumps(res))
-        return 0 if res.get("ok") else 1
+        return 0
     if args.cmd == "test-email":
         res = EmailNotifier(cfg.email, secrets, guard).test_email()
         _state_mod.StateStore(cfg.db_dir).record_audit("test_email", actor="cli", outcome=res["status"], detail=res.get("detail", ""))
         print(json.dumps(res))
-        return 0 if res.get("sent") else 1
+        return 0
     if args.cmd == "test-whatsapp":
         res = WhatsAppNotifier(cfg.whatsapp, secrets, guard).test_whatsapp()
         _state_mod.StateStore(cfg.db_dir).record_audit("test_whatsapp", actor="cli", outcome=res["status"], detail=res.get("detail", ""))
         print(json.dumps(res))
-        return 0 if res.get("sent") else 1
+        return 0
     if args.cmd == "events":
         st = _state_mod.StateStore(cfg.db_dir)
         print(json.dumps({"alerts": st.list_alerts(50), "notifications": st.list_notifications(50)}))

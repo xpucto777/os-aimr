@@ -1,0 +1,8 @@
+# Copy to /usr/local/etc/pkg/repos/os-aili.conf
+os-aili: {
+  url: "https://YOUR_HOST/os-aili/${ABI}",
+  mirror_type: "none",
+  signature_type: "none",
+  enabled: yes,
+  priority: 5
+}
