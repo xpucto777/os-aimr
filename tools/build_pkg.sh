@@ -10,6 +10,12 @@ DIST_DIR="${REPO_ROOT}/dist"
 mkdir -p "${DIST_DIR}"
 
 echo "[build_pkg] Uploading source tree to ${VM}:/tmp/os-aili-build ..."
+ssh -o BatchMode=yes "${VM}" '/bin/sh -s' <<'EOF'
+set -eu
+rm -rf /tmp/os-aili-build /tmp/os-aili-stage /tmp/os-aili-out
+mkdir -p /tmp/os-aili-build /tmp/os-aili-stage/usr/local /tmp/os-aili-out
+EOF
+
 tar -C "${REPO_ROOT}" -cf - \
     src \
     pkg-descr \
@@ -17,11 +23,11 @@ tar -C "${REPO_ROOT}" -cf - \
     +POST_INSTALL.post \
     +PRE_DEINSTALL.pre \
     +POST_DEINSTALL.post \
-| ssh -o BatchMode=yes "${VM}" '/bin/sh -s' <<'EOF'
+| ssh -o BatchMode=yes "${VM}" 'tar -C /tmp/os-aili-build -xpf -'
+
+echo "[build_pkg] Building ${PKG_NAME} on ${VM} ..."
+ssh -o BatchMode=yes "${VM}" '/bin/sh -s' <<'EOF'
 set -eu
-rm -rf /tmp/os-aili-build /tmp/os-aili-stage /tmp/os-aili-out
-mkdir -p /tmp/os-aili-build /tmp/os-aili-stage/usr/local /tmp/os-aili-out
-tar -C /tmp/os-aili-build -xpf -
 cp -a /tmp/os-aili-build/src/* /tmp/os-aili-stage/usr/local/
 chmod 0755 /tmp/os-aili-stage/usr/local/etc/rc.d/aili
 chmod 0755 /tmp/os-aili-stage/usr/local/opnsense/scripts/OPNsense/Aili/ailid.py
@@ -32,9 +38,6 @@ if [ -z "${ABI}" ]; then
     ABI="FreeBSD:15:amd64"
 fi
 
-cat > /tmp/os-aili-build/+PRE_INSTALL <<'PRE'
-#!/bin/sh
-PRE
 cat /tmp/os-aili-build/+POST_INSTALL.pre /tmp/os-aili-build/+POST_INSTALL.post > /tmp/os-aili-build/+POST_INSTALL
 cat /tmp/os-aili-build/+PRE_DEINSTALL.pre > /tmp/os-aili-build/+PRE_DEINSTALL
 cat /tmp/os-aili-build/+POST_DEINSTALL.post > /tmp/os-aili-build/+POST_DEINSTALL

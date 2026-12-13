@@ -15,7 +15,7 @@ load_rc_config "${name}"
 : "${aili_enable:=NO}"
 : "${aili_user:=_aili}"
 : "${aili_config:=/usr/local/etc/aili/aili.conf}"
-: "${aili_pidfile:=/var/run/aili.pid}"
+: "${aili_pidfile:=/var/db/aili/aili.pid}"
 
 pidfile="${aili_pidfile}"
 procname="/usr/local/bin/python3"
