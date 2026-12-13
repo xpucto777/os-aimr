@@ -15,7 +15,9 @@ tar -C "${REPO_ROOT}/src" -cf - \
     opnsense/service/templates/OPNsense/Aili \
     etc/rc.d/aili \
     etc/inc/plugins.inc.d/aili.inc \
-| ssh -o BatchMode=yes "${VM}" /bin/sh -c '
+| ssh -o BatchMode=yes "${VM}" 'tar -C /usr/local -xpf -'
+
+ssh -o BatchMode=yes "${VM}" '/bin/sh -s' <<'EOF'
 set -eu
 if ! pw groupshow _aili >/dev/null 2>&1; then
     pw groupadd -n _aili
@@ -23,8 +25,6 @@ fi
 if ! pw usershow _aili >/dev/null 2>&1; then
     pw useradd -n _aili -g _aili -d /nonexistent -s /usr/sbin/nologin -c "OPNsense AI Log Intelligence"
 fi
-
-tar -C /usr/local -xpf -
 
 chmod 0755 /usr/local/etc/rc.d/aili
 chmod 0755 /usr/local/opnsense/scripts/OPNsense/Aili/ailid.py
@@ -36,10 +36,8 @@ for cat in system security nginx summary recommendations alerts archive; do
     chown -R _aili:_aili "/var/log/aili/${cat}"
     chmod 0750 "/var/log/aili/${cat}"
 done
-chown root:_aili /usr/local/etc/aili /var/log/aili/sources
-chmod 0750 /usr/local/etc/aili /var/log/aili/sources
-chown root:_aili /var/log/aili
-chmod 0750 /var/log/aili
+chown root:_aili /usr/local/etc/aili /var/log/aili/sources /var/log/aili
+chmod 0750 /usr/local/etc/aili /var/log/aili/sources /var/log/aili
 chown -R _aili:_aili /var/db/aili
 chmod 0750 /var/db/aili
 
@@ -59,4 +57,4 @@ for f in \
     php -l "$f"
 done
 echo "[deploy_dev] Deploy complete."
-'
+EOF

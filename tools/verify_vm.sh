@@ -5,7 +5,7 @@ VM="${AILI_VM:-root@192.168.30.1}"
 
 echo "[verify_vm] Verifying os-aili on ${VM}..."
 
-ssh -o BatchMode=yes "${VM}" /bin/sh -c '
+ssh -o BatchMode=yes "${VM}" '/bin/sh -s' <<'EOF'
 set -eu
 FAIL=0
 
@@ -85,4 +85,4 @@ if [ "$FAIL" -ne 0 ]; then
     exit 1
 fi
 echo "[verify_vm] RESULT: PASS"
-'
+EOF

@@ -7,7 +7,10 @@ import socket
 import urllib.error
 import urllib.request
 
-from ..egress_guard import EgressBlockedError, EgressGuard
+try:
+    from ..egress_guard import EgressBlockedError, EgressGuard
+except ImportError:
+    from egress_guard import EgressBlockedError, EgressGuard
 from .schema_validator import MAX_LLM_RESPONSE_BYTES, SchemaValidationError, validate_analysis_json
 
 
