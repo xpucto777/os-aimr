@@ -22,7 +22,7 @@ Pre-installed packages on the VM include:
 - `py313-sqlite3-3.13.14_10`, `py313-duckdb-1.5.4`, `py313-pandas-2.3.3_3,1`, `py313-numpy-2.4.6_1,1`
 - `py313-python-dateutil-2.9.0`, `py313-tzdata-2026.2`, `py313-dnspython-2.8.0_1,1`
 
-**Decision:** Keep the `os-aili` Python backend **100% pure Python 3.13 stdlib** (and tests using stdlib `unittest`). This avoids third-party dependency drift and guarantees identical behavior on both the Windows development host (Python 3.14) and the OPNsense 26.7 VM (Python 3.13).
+**Decision:** Keep the `os-aimr` Python backend **100% pure Python 3.13 stdlib** (and tests using stdlib `unittest`). This avoids third-party dependency drift and guarantees identical behavior on both the Windows development host (Python 3.14) and the OPNsense 26.7 VM (Python 3.13).
 
 ## 3. Filesystem & Log Layout (`/var/log/`)
 
@@ -60,7 +60,7 @@ Examples observed:
 
 ## 4. Critical Permission Finding & Read-Only Isolation Design
 
-Because OPNsense 26.7 sets `0700 root:wheel` on `/var/log/{system,filter,audit,resolver,configd}` (`0700 www:www` on `/var/log/lighttpd`) and `0600` on the daily log files, an unprivileged `_aili` user **cannot** read those directories directly without altering existing log permissions (which is strictly forbidden).
+Because OPNsense 26.7 sets `0700 root:wheel` on `/var/log/{system,filter,audit,resolver,configd}` (`0700 www:www` on `/var/log/lighttpd`) and `0600` on the daily log files, an unprivileged `_aimr` user **cannot** read those directories directly without altering existing log permissions (which is strictly forbidden).
 
 However, `/usr/local/etc/syslog-ng.conf` (`@version:4.12`) ends with:
 ```text
@@ -72,28 +72,28 @@ And core `OPNsense/Syslog/+TARGETS` manages only four files:
 - `syslog-ng-lockout.conf`
 - `syslog-ng-config-events.conf`
 
-**Native Zero-Mutation Solution:** `os-aili` renders its own drop-in `/usr/local/etc/syslog-ng.conf.d/syslog-ng-aili.conf` (via `+TARGETS`) that mirrors `s_all` streams (`system`, `filter`, `audit`, `resolver`, `configd`, `lighttpd`) to:
+**Native Zero-Mutation Solution:** `os-aimr` renders its own drop-in `/usr/local/etc/syslog-ng.conf.d/syslog-ng-aimr.conf` (via `+TARGETS`) that mirrors `s_all` streams (`system`, `filter`, `audit`, `resolver`, `configd`, `lighttpd`) to:
 ```text
-/var/log/aili/sources/<name>/<name>_${YEAR}${MONTH}${DAY}.log
+/var/log/aimr/sources/<name>/<name>_${YEAR}${MONTH}${DAY}.log
 ```
-with `owner("root") group("_aili") perm(0640) dir_owner("root") dir_group("_aili") dir_perm(0750)`.
+with `owner("root") group("_aimr") perm(0640) dir_owner("root") dir_group("_aimr") dir_perm(0750)`.
 
 This guarantees:
-- `_aili` has strictly **read-only** access (`0640 root:_aili`) to mirrored logs.
+- `_aimr` has strictly **read-only** access (`0640 root:_aimr`) to mirrored logs.
 - Zero permission or file modifications to any existing `/var/log/*` directory or core OPNsense file.
-- Direct read-only support remains enabled for non-syslog paths (e.g., `/var/log/suricata/eve.json`, `/var/log/nginx/*.log`) when installed and readable by `_aili`.
+- Direct read-only support remains enabled for non-syslog paths (e.g., `/var/log/suricata/eve.json`, `/var/log/nginx/*.log`) when installed and readable by `_aimr`.
 
 ## 5. OPNsense 26.7 MVC & Service Conventions
 
 Verified against installed core components (`Monit`, `hostwatch`):
 - **Apply button partial:** `/usr/local/opnsense/mvc/app/views/layout_partials/base_apply_button.volt` (`reconfigureAct`, `data_endpoint`, `data_service_widget`, `change_message_base_form`).
-- **ACL:** `/usr/local/opnsense/mvc/app/models/OPNsense/Aili/ACL/ACL.xml` (`<acl><page-services-aili>...<patterns>...</patterns></page-services-aili></acl>`).
-- **Menu:** `/usr/local/opnsense/mvc/app/models/OPNsense/Aili/Menu/Menu.xml` (`<menu><Services><Aili cssClass="..."><Dashboard .../><Reports .../><Recommendations .../><Settings .../></Aili></Services></menu>`).
+- **ACL:** `/usr/local/opnsense/mvc/app/models/OPNsense/Aimr/ACL/ACL.xml` (`<acl><page-services-aimr>...<patterns>...</patterns></page-services-aimr></acl>`).
+- **Menu:** `/usr/local/opnsense/mvc/app/models/OPNsense/Aimr/Menu/Menu.xml` (`<menu><Services><Aimr cssClass="..."><Dashboard .../><Reports .../><Recommendations .../><Settings .../></Aimr></Services></menu>`).
 - **Controllers:**
   - `IndexController extends \OPNsense\Base\IndexController`
   - `Api\SettingsController extends ApiMutableModelControllerBase` (`$internalSaveRequiresAdmin = true`)
   - `Api\ServiceController extends ApiMutableServiceControllerBase`
-- **Templates:** `/usr/local/opnsense/service/templates/OPNsense/Aili/+TARGETS`
-- **configd actions:** `/usr/local/opnsense/service/conf/actions.d/actions_aili.conf`
-- **Service registration:** `/usr/local/etc/inc/plugins.inc.d/aili.inc` (`aili_services()`, `aili_syslog()`, `aili_xmlrpc_sync()`)
-- **FreeBSD `rc.d`:** `/usr/local/etc/rc.d/aili` using `. /etc/rc.subr`, `/usr/sbin/daemon`, running under dedicated unprivileged user `_aili`.
+- **Templates:** `/usr/local/opnsense/service/templates/OPNsense/Aimr/+TARGETS`
+- **configd actions:** `/usr/local/opnsense/service/conf/actions.d/actions_aimr.conf`
+- **Service registration:** `/usr/local/etc/inc/plugins.inc.d/aimr.inc` (`aimr_services()`, `aimr_syslog()`, `aimr_xmlrpc_sync()`)
+- **FreeBSD `rc.d`:** `/usr/local/etc/rc.d/aimr` using `. /etc/rc.subr`, `/usr/sbin/daemon`, running under dedicated unprivileged user `_aimr`.

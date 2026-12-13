@@ -4,7 +4,7 @@
 Implement the offline-capable deterministic rules engine with cooldown and deduplication so critical alerts always trigger even when Ollama is offline, plus unit tests.
 
 ## Exact Files
-1. `src/opnsense/scripts/OPNsense/Aili/rules/deterministic_rules.py`
+1. `src/opnsense/scripts/OPNsense/Aimr/rules/deterministic_rules.py`
 2. `tests/test_rules.py`
 
 ## Contracts

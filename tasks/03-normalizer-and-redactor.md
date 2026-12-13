@@ -4,8 +4,8 @@
 Implement RFC 5424/JSON/generic log normalization with bounded deduplication and secret redaction, plus unit tests.
 
 ## Exact Files
-1. `src/opnsense/scripts/OPNsense/Aili/pipeline/normalizer.py`
-2. `src/opnsense/scripts/OPNsense/Aili/pipeline/redactor.py`
+1. `src/opnsense/scripts/OPNsense/Aimr/pipeline/normalizer.py`
+2. `src/opnsense/scripts/OPNsense/Aimr/pipeline/redactor.py`
 3. `tests/test_normalizer_redactor.py`
 
 ## Contracts

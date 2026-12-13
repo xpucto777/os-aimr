@@ -1,4 +1,4 @@
-﻿"""Tests for the Aili read-only incremental log collector."""
+﻿"""Tests for the Aimr read-only incremental log collector."""
 
 import os
 import sys
@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src",
-                                "opnsense", "scripts", "OPNsense", "Aili"))
+                                "opnsense", "scripts", "OPNsense", "Aimr"))
 
 from collector.log_collector import (  # noqa: E402
     Checkpoint, LogCollector, RawLogLine, resolve_latest_path)
@@ -67,7 +67,7 @@ class TestPollBasics(CollectorTestBase):
             self.assertEqual(l.source, "app")
             self.assertIn("T", l.collected_at)
 
-    def test_partial_trailing_line_not_consumed(self):
+    def test_partial_traimrng_line_not_consumed(self):
         self.write_log("one\ntwo\npar")
         c = self.make_collector()
         lines = c.poll_source("app", self.log_path)

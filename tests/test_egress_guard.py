@@ -1,10 +1,10 @@
-"""Tests for the Aili egress guard."""
+"""Tests for the Aimr egress guard."""
 
 import os
 import sys
 import unittest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src", "opnsense", "scripts", "OPNsense", "Aili"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src", "opnsense", "scripts", "OPNsense", "Aimr"))
 
 from egress_guard import EgressBlockedError, EgressGuard  # noqa: E402
 

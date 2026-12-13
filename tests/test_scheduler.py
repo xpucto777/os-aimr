@@ -4,7 +4,7 @@ import threading
 import time
 import unittest
 
-from src.opnsense.scripts.OPNsense.Aili.engine.scheduler import ScheduledTask, TaskScheduler
+from src.opnsense.scripts.OPNsense.Aimr.engine.scheduler import ScheduledTask, TaskScheduler
 
 
 class TestScheduler(unittest.TestCase):

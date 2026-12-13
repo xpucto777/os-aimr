@@ -5,9 +5,9 @@ import unittest
 import urllib.error
 from unittest.mock import patch
 
-from src.opnsense.scripts.OPNsense.Aili.egress_guard import EgressGuard
-from src.opnsense.scripts.OPNsense.Aili.llm.ollama_client import OllamaClient, OllamaError
-from src.opnsense.scripts.OPNsense.Aili.llm.schema_validator import (
+from src.opnsense.scripts.OPNsense.Aimr.egress_guard import EgressGuard
+from src.opnsense.scripts.OPNsense.Aimr.llm.ollama_client import OllamaClient, OllamaError
+from src.opnsense.scripts.OPNsense.Aimr.llm.schema_validator import (
     SchemaValidationError,
     validate_analysis_json,
 )

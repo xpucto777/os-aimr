@@ -5,8 +5,8 @@ import unittest
 import xml.etree.ElementTree as ET
 
 _MVC_ROOT = pathlib.Path("src/opnsense/mvc")
-_FORMS_DIR = _MVC_ROOT / "app/controllers/OPNsense/Aili/forms"
-_MENU_XML = _MVC_ROOT / "app/models/OPNsense/Aili/Menu/Menu.xml"
+_FORMS_DIR = _MVC_ROOT / "app/controllers/OPNsense/Aimr/forms"
+_MENU_XML = _MVC_ROOT / "app/models/OPNsense/Aimr/Menu/Menu.xml"
 
 
 class TestUIFormsAndMenu(unittest.TestCase):
@@ -47,12 +47,12 @@ class TestUIFormsAndMenu(unittest.TestCase):
 
     def test_menu_renamed_and_streamlined(self) -> None:
         root = ET.parse(_MENU_XML).getroot()
-        aili = root.find("./Services/Aili")
-        self.assertIsNotNone(aili)
-        self.assertEqual(aili.attrib.get("VisibleName"), "AI Monitoring and Reporting")
-        children = [child.tag for child in list(aili)]
+        aimr = root.find("./Services/Aimr")
+        self.assertIsNotNone(aimr)
+        self.assertEqual(aimr.attrib.get("VisibleName"), "AI Monitoring and Reporting")
+        children = [child.tag for child in list(aimr)]
         self.assertEqual(children, ["Dashboard", "Reports", "Settings"])
-        settings = aili.find("Settings")
+        settings = aimr.find("Settings")
         self.assertEqual(settings.attrib.get("VisibleName"), "Configuration Settings")
 
 

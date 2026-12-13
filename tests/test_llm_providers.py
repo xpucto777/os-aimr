@@ -4,10 +4,10 @@ import json
 import unittest
 from unittest.mock import patch
 
-from src.opnsense.scripts.OPNsense.Aili.config import AiliConfig, LLMProfileConfig
-from src.opnsense.scripts.OPNsense.Aili.egress_guard import EgressGuard
-from src.opnsense.scripts.OPNsense.Aili.llm.base import LLMError
-from src.opnsense.scripts.OPNsense.Aili.llm.factory import (
+from src.opnsense.scripts.OPNsense.Aimr.config import AimrConfig, LLMProfileConfig
+from src.opnsense.scripts.OPNsense.Aimr.egress_guard import EgressGuard
+from src.opnsense.scripts.OPNsense.Aimr.llm.base import LLMError
+from src.opnsense.scripts.OPNsense.Aimr.llm.factory import (
     analyze_with_fallback,
     build_provider,
     test_provider_connection,
@@ -94,7 +94,7 @@ class TestMultiProviderLLM(unittest.TestCase):
 
     def test_fallback_profile_and_offline_test_connection(self) -> None:
         guard = EgressGuard("lan_only", ["http://192.168.10.70:11434"])
-        cfg = AiliConfig(
+        cfg = AimrConfig(
             egress_mode="lan_only",
             allowed_endpoints=["http://192.168.10.70:11434"],
             llm_profiles={

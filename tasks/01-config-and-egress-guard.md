@@ -4,17 +4,17 @@
 Create `config.py`, `egress_guard.py`, and `tests/test_egress_guard.py` using pure Python stdlib. Write ONE file per tool call and keep each file concise (< 120 lines).
 
 ## Exact Files
-1. `src/opnsense/scripts/OPNsense/Aili/config.py`
-2. `src/opnsense/scripts/OPNsense/Aili/egress_guard.py`
+1. `src/opnsense/scripts/OPNsense/Aimr/config.py`
+2. `src/opnsense/scripts/OPNsense/Aimr/egress_guard.py`
 3. `tests/test_egress_guard.py`
 
 ## Contracts
 - `config.py`:
-  - `DEFAULT_CONFIG_PATH = "/usr/local/etc/aili/aili.conf"`
-  - `DEFAULT_SECRETS_PATH = "/usr/local/etc/aili/secrets.env"`
+  - `DEFAULT_CONFIG_PATH = "/usr/local/etc/aimr/aimr.conf"`
+  - `DEFAULT_SECRETS_PATH = "/usr/local/etc/aimr/secrets.env"`
   - `@dataclass class ScheduleConfig`: `interval: int`, `unit: str` (`seconds|minutes|hours|days`), `overlap_policy: str = "skip"`, `to_seconds() -> int` (validates `interval >= 1` and valid unit).
-  - `@dataclass class AiliConfig`: `enabled: bool = True`, `egress_mode: str = "offline"`, `allowed_endpoints: list[str]`, `ollama_url: str = ""`, `ollama_model: str = "qwen2.5:7b"`, `ollama_timeout_seconds: int = 30`, `db_dir: str = "/var/db/aili"`, `report_dir: str = "/var/log/aili"`, `max_context_bytes: int = 32768`, `retention_days: int = 30`, `max_reports_per_category: int = 200`, `global_concurrency: int = 2`, `log_sources: dict[str, str]`, `schedules: dict[str, ScheduleConfig]`.
-  - `load_config(path: str = DEFAULT_CONFIG_PATH) -> AiliConfig` using `configparser.ConfigParser`. Invalid `egress_mode` fails closed to `"offline"`.
+  - `@dataclass class AimrConfig`: `enabled: bool = True`, `egress_mode: str = "offline"`, `allowed_endpoints: list[str]`, `ollama_url: str = ""`, `ollama_model: str = "qwen2.5:7b"`, `ollama_timeout_seconds: int = 30`, `db_dir: str = "/var/db/aimr"`, `report_dir: str = "/var/log/aimr"`, `max_context_bytes: int = 32768`, `retention_days: int = 30`, `max_reports_per_category: int = 200`, `global_concurrency: int = 2`, `log_sources: dict[str, str]`, `schedules: dict[str, ScheduleConfig]`.
+  - `load_config(path: str = DEFAULT_CONFIG_PATH) -> AimrConfig` using `configparser.ConfigParser`. Invalid `egress_mode` fails closed to `"offline"`.
   - `load_secrets(path: str = DEFAULT_SECRETS_PATH) -> dict[str, str]` parsing `KEY=VALUE` lines.
 - `egress_guard.py`:
   - `class EgressBlockedError(PermissionError): pass`

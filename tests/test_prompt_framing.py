@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 
-from src.opnsense.scripts.OPNsense.Aili.pipeline.prompt_framing import (
+from src.opnsense.scripts.OPNsense.Aimr.pipeline.prompt_framing import (
     DEFAULT_PROMPTS,
     LOCKED_JSON_SCHEMA_CONTRACT,
     LOCKED_SECURITY_PREAMBLE,
@@ -94,7 +94,7 @@ class TestPromptFraming(unittest.TestCase):
         self.assertTrue(composed.endswith(LOCKED_JSON_SCHEMA_CONTRACT))
 
         # Missing file falls back cleanly
-        fallback = load_prompts("/nonexistent/aili/prompts.json")
+        fallback = load_prompts("/nonexistent/aimr/prompts.json")
         self.assertEqual(fallback["security_prompt"], DEFAULT_PROMPTS["security_prompt"])
 
     def test_clamps_oversized_prompt_to_max_chars(self) -> None:

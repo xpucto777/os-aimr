@@ -3,18 +3,18 @@
 import tempfile
 import unittest
 
-from src.opnsense.scripts.OPNsense.Aili.config import AiliConfig
-from src.opnsense.scripts.OPNsense.Aili.egress_guard import EgressGuard
-from src.opnsense.scripts.OPNsense.Aili.engine.alert_engine import AlertEngine
-from src.opnsense.scripts.OPNsense.Aili.engine.state_store import StateStore
-from src.opnsense.scripts.OPNsense.Aili.notify.router import NotificationRouter
+from src.opnsense.scripts.OPNsense.Aimr.config import AimrConfig
+from src.opnsense.scripts.OPNsense.Aimr.egress_guard import EgressGuard
+from src.opnsense.scripts.OPNsense.Aimr.engine.alert_engine import AlertEngine
+from src.opnsense.scripts.OPNsense.Aimr.engine.state_store import StateStore
+from src.opnsense.scripts.OPNsense.Aimr.notify.router import NotificationRouter
 
 
 class TestStateAndAlerts(unittest.TestCase):
     def test_alert_dedup_cooldown_and_escalation(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             store = StateStore(tmp)
-            router = NotificationRouter(AiliConfig(), {}, EgressGuard("offline"), store)
+            router = NotificationRouter(AimrConfig(), {}, EgressGuard("offline"), store)
             engine = AlertEngine(store, router, cooldown_seconds=300)
 
             alert = {

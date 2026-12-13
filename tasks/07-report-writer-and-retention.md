@@ -1,10 +1,10 @@
 # Task 07: Atomic Local Report Writer & Retention Manager
 
 ## Objective
-Implement atomic JSON, HTML, and TXT report writing under `/var/log/aili/{system,security,nginx,summary,recommendations,alerts,archive}/` with XSS-safe HTML escaping and retention caps, plus unit tests.
+Implement atomic JSON, HTML, and TXT report writing under `/var/log/aimr/{system,security,nginx,summary,recommendations,alerts,archive}/` with XSS-safe HTML escaping and retention caps, plus unit tests.
 
 ## Exact Files
-1. `src/opnsense/scripts/OPNsense/Aili/engine/report_writer.py`
+1. `src/opnsense/scripts/OPNsense/Aimr/engine/report_writer.py`
 2. `tests/test_report_writer.py`
 
 ## Contracts

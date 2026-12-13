@@ -3,8 +3,8 @@
 import tempfile
 import unittest
 
-from src.opnsense.scripts.OPNsense.Aili.engine.recommender import generate_recommendations
-from src.opnsense.scripts.OPNsense.Aili.engine.report_writer import write_atomic_report
+from src.opnsense.scripts.OPNsense.Aimr.engine.recommender import generate_recommendations
+from src.opnsense.scripts.OPNsense.Aimr.engine.report_writer import write_atomic_report
 
 
 class TestRecommender(unittest.TestCase):

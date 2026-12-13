@@ -1,0 +1,50 @@
+<form>
+    <field>
+        <id>aimr.whatsapp.enabled</id>
+        <label>Enable WhatsApp Business Cloud API</label>
+        <type>checkbox</type>
+        <help>Enable compact alert delivery via the official Meta WhatsApp Business Platform Cloud API (or a LAN Integration Relay). Zero unofficial WhatsApp Web automation is used. Default: unchecked (disabled).</help>
+    </field>
+    <field>
+        <id>aimr.whatsapp.waba_id</id>
+        <label>WABA ID</label>
+        <type>text</type>
+        <help>Your Meta WhatsApp Business Account ID from Meta Business Suite / Developer Portal (numeric ID, e.g. 123456789012345). Required for official Cloud API deployments.</help>
+    </field>
+    <field>
+        <id>aimr.whatsapp.phone_number_id</id>
+        <label>Phone Number ID</label>
+        <type>text</type>
+        <help>Your Meta WhatsApp Business Phone Number ID used in /{phone_number_id}/messages (numeric ID, e.g. 987654321098765). Use Meta's free test sender or a dedicated number—never a personal WhatsApp number.</help>
+    </field>
+    <field>
+        <id>aimr.whatsapp.access_token</id>
+        <label>Access Token (masked, stored in secrets.env)</label>
+        <type>password</type>
+        <help>Permanent System User bearer token with whatsapp_business_messaging + whatsapp_business_management permissions (avoid 24-hour temporary tokens). Stored only in secrets.env (0640 root:_aimr) and masked as ********.</help>
+    </field>
+    <field>
+        <id>aimr.whatsapp.api_base_url</id>
+        <label>WhatsApp API Base URL</label>
+        <type>text</type>
+        <help>Base URL for Meta Cloud API (default: https://graph.facebook.com/v27.0) or your internal LAN Integration Relay (e.g. http://192.168.10.50:8080/v27.0). Requires Egress Mode restricted_external (allow https://graph.facebook.com) or lan_only (LAN relay IP).</help>
+    </field>
+    <field>
+        <id>aimr.whatsapp.recipient_numbers</id>
+        <label>Recipients (digits with country code, no +)</label>
+        <type>text</type>
+        <help>Comma-separated destination phone numbers containing country code digits only, without + or spaces (e.g. 359888497923,442071234567). In Meta sandbox mode, recipients must be verified in API Setup.</help>
+    </field>
+    <field>
+        <id>aimr.whatsapp.template_name</id>
+        <label>Template Name</label>
+        <type>text</type>
+        <help>Approved Meta WhatsApp message template name. Use hello_world for initial sandbox testing (no parameters sent), then create an approved Utility template with 1 body parameter for dynamic alerts. Default: hello_world.</help>
+    </field>
+    <field>
+        <id>aimr.whatsapp.template_language</id>
+        <label>Template Language</label>
+        <type>text</type>
+        <help>BCP-47 language code matching the approved Meta template (e.g. en_US, en_GB, bg, de). Default: en_US.</help>
+    </field>
+</form>

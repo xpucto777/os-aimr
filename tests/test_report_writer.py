@@ -4,7 +4,7 @@ import os
 import tempfile
 import unittest
 
-from src.opnsense.scripts.OPNsense.Aili.engine.report_writer import (
+from src.opnsense.scripts.OPNsense.Aimr.engine.report_writer import (
     REPORT_CATEGORIES,
     apply_retention,
     ensure_report_dirs,

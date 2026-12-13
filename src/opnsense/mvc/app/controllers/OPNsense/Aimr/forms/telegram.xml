@@ -1,0 +1,38 @@
+<form>
+    <field>
+        <id>aimr.telegram.enabled</id>
+        <label>Enable Telegram Notifications</label>
+        <type>checkbox</type>
+        <help>Enable delivery of alerts and report summaries via the official Telegram Bot API (or a LAN Integration Relay). Default: unchecked (disabled).</help>
+    </field>
+    <field>
+        <id>aimr.telegram.bot_token</id>
+        <label>Bot Token (masked, stored in secrets.env)</label>
+        <type>password</type>
+        <help>HTTP API token issued by @BotFather after running /newbot (format: 123456789:ABCdef...). Stored strictly in /usr/local/etc/aimr/secrets.env (0640 root:_aimr), masked as ********, and scrubbed from all URLs, errors, and audit logs.</help>
+    </field>
+    <field>
+        <id>aimr.telegram.chat_ids</id>
+        <label>Chat IDs (comma-separated numeric IDs)</label>
+        <type>text</type>
+        <help>Comma-separated numeric Telegram user, group, or channel IDs (e.g. 123456789,-1001234567890). Users must send /start to your bot first; for groups/channels, add the bot as a member/admin.</help>
+    </field>
+    <field>
+        <id>aimr.telegram.api_base_url</id>
+        <label>Telegram API Base URL</label>
+        <type>text</type>
+        <help>Base URL for the Telegram Bot API (default: https://api.telegram.org) or your LAN Integration Relay (e.g. http://192.168.10.50:8080). Requires Egress Mode restricted_external (allow https://api.telegram.org) or lan_only (LAN relay IP).</help>
+    </field>
+    <field>
+        <id>aimr.telegram.parse_mode</id>
+        <label>Parse Mode</label>
+        <type>dropdown</type>
+        <help>Message formatting mode: HTML (default; strictly HTML-escapes all untrusted log text so special characters never break formatting) or Plain Text (no markup tags). Respects Telegram's 4,096-character limit automatically.</help>
+    </field>
+    <field>
+        <id>aimr.telegram.disable_notification</id>
+        <label>Silent Delivery (disable_notification)</label>
+        <type>checkbox</type>
+        <help>When enabled, sends Telegram messages silently without sound/vibration alerts on recipient devices. Useful for routine summary reports. Default: unchecked.</help>
+    </field>
+</form>

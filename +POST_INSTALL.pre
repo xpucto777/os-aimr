@@ -17,18 +17,18 @@ alloc_sys_id() {
     echo 978
 }
 
-if pw usershow _aili >/dev/null 2>&1; then
-    CUR_UID=$(id -u _aili)
-    CUR_GID=$(id -g _aili)
+if pw usershow _aimr >/dev/null 2>&1; then
+    CUR_UID=$(id -u _aimr)
+    CUR_GID=$(id -g _aimr)
     if [ "$CUR_UID" -ge 2000 ] || [ "$CUR_GID" -ge 2000 ]; then
         TARGET_ID=$(alloc_sys_id)
-        pw groupmod -n _aili -g "${TARGET_ID}" || true
-        pw usermod -n _aili -u "${TARGET_ID}" -g "${TARGET_ID}" || true
+        pw groupmod -n _aimr -g "${TARGET_ID}" || true
+        pw usermod -n _aimr -u "${TARGET_ID}" -g "${TARGET_ID}" || true
     fi
 else
     TARGET_ID=$(alloc_sys_id)
-    if ! pw groupshow _aili >/dev/null 2>&1; then
-        pw groupadd -n _aili -g "${TARGET_ID}"
+    if ! pw groupshow _aimr >/dev/null 2>&1; then
+        pw groupadd -n _aimr -g "${TARGET_ID}"
     fi
-    pw useradd -n _aili -u "${TARGET_ID}" -g _aili -d /nonexistent -s /usr/sbin/nologin -c "OPNsense AI Log Intelligence"
+    pw useradd -n _aimr -u "${TARGET_ID}" -g _aimr -d /nonexistent -s /usr/sbin/nologin -c "OPNsense AI Log Intelligence"
 fi

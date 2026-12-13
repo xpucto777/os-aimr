@@ -4,7 +4,7 @@
 Implement the bounded thread-safe scheduler supporting independent task intervals (`seconds|minutes|hours|days`), overlap protection (`skip`, `coalesce`, `queue_one`), and global concurrency limits, plus unit tests.
 
 ## Exact Files
-1. `src/opnsense/scripts/OPNsense/Aili/engine/scheduler.py`
+1. `src/opnsense/scripts/OPNsense/Aimr/engine/scheduler.py`
 2. `tests/test_scheduler.py`
 
 ## Contracts

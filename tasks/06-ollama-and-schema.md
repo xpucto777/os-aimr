@@ -4,8 +4,8 @@
 Implement strict JSON schema validation for LLM outputs and a read-only local Ollama HTTP adapter guarded by `EgressGuard` with zero tool/function calling, plus unit tests covering malformed/oversized/unreachable responses.
 
 ## Exact Files
-1. `src/opnsense/scripts/OPNsense/Aili/llm/schema_validator.py`
-2. `src/opnsense/scripts/OPNsense/Aili/llm/ollama_client.py`
+1. `src/opnsense/scripts/OPNsense/Aimr/llm/schema_validator.py`
+2. `src/opnsense/scripts/OPNsense/Aimr/llm/ollama_client.py`
 3. `tests/test_llm.py`
 
 ## Contracts

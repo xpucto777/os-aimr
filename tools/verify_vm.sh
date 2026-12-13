@@ -1,9 +1,9 @@
 #!/bin/sh
 set -eu
 
-VM="${AILI_VM:-root@192.168.30.1}"
+VM="${AIMR_VM:-root@192.168.30.1}"
 
-echo "[verify_vm] Verifying os-aili on ${VM}..."
+echo "[verify_vm] Verifying os-aimr on ${VM}..."
 
 ssh -o BatchMode=yes "${VM}" '/bin/sh -s' <<'EOF'
 set -eu
@@ -11,68 +11,68 @@ FAIL=0
 
 echo "=== 1. PHP SYNTAX ==="
 for f in \
-    /usr/local/etc/inc/plugins.inc.d/aili.inc \
-    /usr/local/opnsense/mvc/app/models/OPNsense/Aili/Aili.php \
-    /usr/local/opnsense/mvc/app/controllers/OPNsense/Aili/IndexController.php \
-    /usr/local/opnsense/mvc/app/controllers/OPNsense/Aili/Api/SettingsController.php \
-    /usr/local/opnsense/mvc/app/controllers/OPNsense/Aili/Api/ServiceController.php \
-    /usr/local/opnsense/mvc/app/controllers/OPNsense/Aili/Api/ReportsController.php; do
+    /usr/local/etc/inc/plugins.inc.d/aimr.inc \
+    /usr/local/opnsense/mvc/app/models/OPNsense/Aimr/Aimr.php \
+    /usr/local/opnsense/mvc/app/controllers/OPNsense/Aimr/IndexController.php \
+    /usr/local/opnsense/mvc/app/controllers/OPNsense/Aimr/Api/SettingsController.php \
+    /usr/local/opnsense/mvc/app/controllers/OPNsense/Aimr/Api/ServiceController.php \
+    /usr/local/opnsense/mvc/app/controllers/OPNsense/Aimr/Api/ReportsController.php; do
     php -l "$f" || FAIL=1
 done
 
 echo "=== 2. PYTHON COMPILE ==="
-find /usr/local/opnsense/scripts/OPNsense/Aili -name "*.py" -exec python3 -m py_compile {} + || FAIL=1
+find /usr/local/opnsense/scripts/OPNsense/Aimr -name "*.py" -exec python3 -m py_compile {} + || FAIL=1
 
 echo "=== 3. CONFIGCTL CHECKS ==="
-configctl aili check-config || FAIL=1
-configctl aili health || FAIL=1
-configctl aili status || FAIL=1
+configctl aimr check-config || FAIL=1
+configctl aimr health || FAIL=1
+configctl aimr status || FAIL=1
 
 echo "=== 4. SERVICE STATUS ==="
-service aili status || echo "(expected stopped when enabled=0 default)"
+service aimr status || echo "(expected stopped when enabled=0 default)"
 
-echo "=== 5. UNPRIVILEGED _aili ISOLATION ==="
-if su -m _aili -c "touch /var/db/aili/.probe && rm -f /var/db/aili/.probe"; then
-    echo "PASS: _aili can write to /var/db/aili"
+echo "=== 5. UNPRIVILEGED _aimr ISOLATION ==="
+if su -m _aimr -c "touch /var/db/aimr/.probe && rm -f /var/db/aimr/.probe"; then
+    echo "PASS: _aimr can write to /var/db/aimr"
 else
-    echo "FAIL: _aili cannot write to /var/db/aili"
+    echo "FAIL: _aimr cannot write to /var/db/aimr"
     FAIL=1
 fi
-if su -m _aili -c "touch /var/log/aili/summary/.probe && rm -f /var/log/aili/summary/.probe"; then
-    echo "PASS: _aili can write to /var/log/aili/summary"
+if su -m _aimr -c "touch /var/log/aimr/summary/.probe && rm -f /var/log/aimr/summary/.probe"; then
+    echo "PASS: _aimr can write to /var/log/aimr/summary"
 else
-    echo "FAIL: _aili cannot write to /var/log/aili/summary"
+    echo "FAIL: _aimr cannot write to /var/log/aimr/summary"
     FAIL=1
 fi
-for forbidden in /var/log/system/.aili_probe /var/log/filter/.aili_probe; do
-    if su -m _aili -c "touch $forbidden" 2>/dev/null; then
-        echo "FAIL: _aili wrote to forbidden $forbidden"
+for forbidden in /var/log/system/.aimr_probe /var/log/filter/.aimr_probe; do
+    if su -m _aimr -c "touch $forbidden" 2>/dev/null; then
+        echo "FAIL: _aimr wrote to forbidden $forbidden"
         rm -f "$forbidden"
         FAIL=1
     else
-        echo "PASS: _aili blocked from writing $forbidden"
+        echo "PASS: _aimr blocked from writing $forbidden"
     fi
 done
-if su -m _aili -c "cat /conf/config.xml" >/dev/null 2>&1; then
-    echo "FAIL: _aili can read /conf/config.xml"
+if su -m _aimr -c "cat /conf/config.xml" >/dev/null 2>&1; then
+    echo "FAIL: _aimr can read /conf/config.xml"
     FAIL=1
 else
-    echo "PASS: _aili blocked from reading /conf/config.xml"
+    echo "PASS: _aimr blocked from reading /conf/config.xml"
 fi
-if su -m _aili -c "test -w /conf/config.xml" 2>/dev/null; then
-    echo "FAIL: _aili can write /conf/config.xml"
+if su -m _aimr -c "test -w /conf/config.xml" 2>/dev/null; then
+    echo "FAIL: _aimr can write /conf/config.xml"
     FAIL=1
 else
-    echo "PASS: _aili blocked from writing /conf/config.xml"
+    echo "PASS: _aimr blocked from writing /conf/config.xml"
 fi
 
-echo "=== 6. RUN-ONCE SMOKE TEST (as _aili, offline mode) ==="
-su -m _aili -c "/usr/local/bin/python3 /usr/local/opnsense/scripts/OPNsense/Aili/ailid.py --once" || FAIL=1
+echo "=== 6. RUN-ONCE SMOKE TEST (as _aimr, offline mode) ==="
+su -m _aimr -c "/usr/local/bin/python3 /usr/local/opnsense/scripts/OPNsense/Aimr/aimrd.py --once" || FAIL=1
 for rel in summary/latest.json security/latest.json system/latest.json recommendations/latest.json; do
-    if [ -s "/var/log/aili/${rel}" ]; then
-        echo "PASS: generated /var/log/aili/${rel}"
+    if [ -s "/var/log/aimr/${rel}" ]; then
+        echo "PASS: generated /var/log/aimr/${rel}"
     else
-        echo "FAIL: missing /var/log/aili/${rel}"
+        echo "FAIL: missing /var/log/aimr/${rel}"
         FAIL=1
     fi
 done

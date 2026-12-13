@@ -2,12 +2,12 @@
 
 import unittest
 
-from src.opnsense.scripts.OPNsense.Aili.pipeline.normalizer import (
+from src.opnsense.scripts.OPNsense.Aimr.pipeline.normalizer import (
     deduplicate_events,
     normalize_line,
     parse_rfc5424,
 )
-from src.opnsense.scripts.OPNsense.Aili.pipeline.redactor import redact_event_fields, redact_text
+from src.opnsense.scripts.OPNsense.Aimr.pipeline.redactor import redact_event_fields, redact_text
 
 
 class TestRedactor(unittest.TestCase):

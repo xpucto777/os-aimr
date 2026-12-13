@@ -1,9 +1,0 @@
-<menu>
-    <Services>
-        <Aili VisibleName="AI Monitoring and Reporting" cssClass="fa fa-shield fa-fw">
-            <Dashboard url="/ui/aili/index/index" order="10"/>
-            <Reports url="/ui/aili/index/reports" order="20"/>
-            <Settings VisibleName="Configuration Settings" url="/ui/aili/index/settings" order="30"/>
-        </Aili>
-    </Services>
-</menu>

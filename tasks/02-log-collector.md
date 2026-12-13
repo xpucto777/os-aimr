@@ -4,7 +4,7 @@
 Create `log_collector.py` and `tests/test_collector.py` using pure Python stdlib. Write ONE file per tool call and keep each file concise (< 140 lines).
 
 ## Exact Files
-1. `src/opnsense/scripts/OPNsense/Aili/collector/log_collector.py`
+1. `src/opnsense/scripts/OPNsense/Aimr/collector/log_collector.py`
 2. `tests/test_collector.py`
 
 ## Contracts
@@ -21,7 +21,7 @@ Create `log_collector.py` and `tests/test_collector.py` using pure Python stdlib
 
 ## Rules & Edge Cases
 - Pure Python stdlib only. Never modify input log files.
-- Zero lost lines and zero duplicate lines across appends, rotations, truncations, and partial trailing writes.
+- Zero lost lines and zero duplicate lines across appends, rotations, truncations, and partial traimrng writes.
 
 ## Out of Scope
 - Normalization/redaction or scheduler.

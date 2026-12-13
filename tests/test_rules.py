@@ -2,7 +2,7 @@
 
 import unittest
 
-from src.opnsense.scripts.OPNsense.Aili.rules.deterministic_rules import DeterministicRulesEngine
+from src.opnsense.scripts.OPNsense.Aimr.rules.deterministic_rules import DeterministicRulesEngine
 
 
 class TestDeterministicRules(unittest.TestCase):

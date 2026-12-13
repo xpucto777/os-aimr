@@ -4,7 +4,7 @@
 Implement strict untrusted-data framing and context bounding to protect LLM calls from prompt-injection payloads embedded in logs, URLs, or User-Agents, plus unit tests.
 
 ## Exact Files
-1. `src/opnsense/scripts/OPNsense/Aili/pipeline/prompt_framing.py`
+1. `src/opnsense/scripts/OPNsense/Aimr/pipeline/prompt_framing.py`
 2. `tests/test_prompt_framing.py`
 
 ## Contracts

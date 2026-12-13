@@ -2,11 +2,11 @@
 
 import unittest
 
-from src.opnsense.scripts.OPNsense.Aili.egress_guard import EgressBlockedError, EgressGuard
-from src.opnsense.scripts.OPNsense.Aili.engine.recommender import generate_recommendations
-from src.opnsense.scripts.OPNsense.Aili.engine.report_writer import sanitize_report_id
-from src.opnsense.scripts.OPNsense.Aili.llm.schema_validator import SchemaValidationError, validate_analysis_json
-from src.opnsense.scripts.OPNsense.Aili.pipeline.redactor import redact_text
+from src.opnsense.scripts.OPNsense.Aimr.egress_guard import EgressBlockedError, EgressGuard
+from src.opnsense.scripts.OPNsense.Aimr.engine.recommender import generate_recommendations
+from src.opnsense.scripts.OPNsense.Aimr.engine.report_writer import sanitize_report_id
+from src.opnsense.scripts.OPNsense.Aimr.llm.schema_validator import SchemaValidationError, validate_analysis_json
+from src.opnsense.scripts.OPNsense.Aimr.pipeline.redactor import redact_text
 
 
 class TestSecurityAndHardening(unittest.TestCase):

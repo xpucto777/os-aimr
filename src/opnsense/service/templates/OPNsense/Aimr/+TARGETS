@@ -1,0 +1,6 @@
+aimr.conf:/usr/local/etc/aimr/aimr.conf
+secrets.env:/usr/local/etc/aimr/secrets.env
+prompts.json:/usr/local/etc/aimr/prompts.json
+rc.conf.d:/etc/rc.conf.d/aimr
+syslog-ng-aimr.conf:/usr/local/etc/syslog-ng.conf.d/syslog-ng-aimr.conf
+newsyslog-aimr.conf:/usr/local/etc/newsyslog.conf.d/aimr.conf

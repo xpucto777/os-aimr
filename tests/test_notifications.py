@@ -5,20 +5,20 @@ import unittest
 import urllib.error
 from unittest.mock import MagicMock, patch
 
-from src.opnsense.scripts.OPNsense.Aili.config import (
-    AiliConfig,
+from src.opnsense.scripts.OPNsense.Aimr.config import (
+    AimrConfig,
     EmailConfig,
     RoutingRule,
     TelegramConfig,
     ViberConfig,
     WhatsAppConfig,
 )
-from src.opnsense.scripts.OPNsense.Aili.egress_guard import EgressGuard
-from src.opnsense.scripts.OPNsense.Aili.notify.email_notifier import EmailNotifier
-from src.opnsense.scripts.OPNsense.Aili.notify.router import NotificationRouter
-from src.opnsense.scripts.OPNsense.Aili.notify.telegram_notifier import TelegramNotifier
-from src.opnsense.scripts.OPNsense.Aili.notify.viber_notifier import ViberNotifier
-from src.opnsense.scripts.OPNsense.Aili.notify.whatsapp_notifier import WhatsAppNotifier
+from src.opnsense.scripts.OPNsense.Aimr.egress_guard import EgressGuard
+from src.opnsense.scripts.OPNsense.Aimr.notify.email_notifier import EmailNotifier
+from src.opnsense.scripts.OPNsense.Aimr.notify.router import NotificationRouter
+from src.opnsense.scripts.OPNsense.Aimr.notify.telegram_notifier import TelegramNotifier
+from src.opnsense.scripts.OPNsense.Aimr.notify.viber_notifier import ViberNotifier
+from src.opnsense.scripts.OPNsense.Aimr.notify.whatsapp_notifier import WhatsAppNotifier
 
 
 class _FakeResp:
@@ -131,7 +131,7 @@ class TestViberNotifier(unittest.TestCase):
 
     def test_sends_header_and_scrubs_token_on_error(self) -> None:
         secret = "viber-secret-token-xyz"
-        cfg = ViberConfig(enabled=True, receiver_ids=["uid1", "uid2"], sender_name="OPNsense AILI")
+        cfg = ViberConfig(enabled=True, receiver_ids=["uid1", "uid2"], sender_name="OPNsense AIMR")
         guard = EgressGuard("restricted_external", ["https://chatapi.viber.com"])
         notifier = ViberNotifier(cfg, {"VIBER_AUTH_TOKEN": secret}, guard)
         captured = []
@@ -155,7 +155,7 @@ class TestViberNotifier(unittest.TestCase):
 
 class TestNotificationRouter(unittest.TestCase):
     def test_disabled_channels_skipped_and_failures_isolated(self) -> None:
-        cfg = AiliConfig(
+        cfg = AimrConfig(
             email=EmailConfig(enabled=True, recipients=["a@b.com"], host="smtp.bad", port=587),
             whatsapp=WhatsAppConfig(enabled=False, phone_number_id="123", recipient_numbers=["359888497923"]),
             telegram=TelegramConfig(enabled=True, chat_ids=["123"]),

@@ -1,10 +1,10 @@
 # Task 08: Historical Report-Based Recommendation Engine
 
 ## Objective
-Implement the human-only recommendation engine that analyzes prior reports under `/var/log/aili/` (never live raw logs, never executing any actions) and emits evidence-backed recommendations, plus unit tests.
+Implement the human-only recommendation engine that analyzes prior reports under `/var/log/aimr/` (never live raw logs, never executing any actions) and emits evidence-backed recommendations, plus unit tests.
 
 ## Exact Files
-1. `src/opnsense/scripts/OPNsense/Aili/engine/recommender.py`
+1. `src/opnsense/scripts/OPNsense/Aimr/engine/recommender.py`
 2. `tests/test_recommender.py`
 
 ## Contracts
@@ -18,7 +18,7 @@ Implement the human-only recommendation engine that analyzes prior reports under
       - Repeated `suricata_high_severity` -> recommend reviewing Suricata alert SIDs and upstream exposure.
       - Repeated `nginx_5xx_or_traversal` -> recommend checking backend health and WAF/Nginx rules.
       - Repeated `service_crash_or_kernel_panic` -> recommend checking memory/storage health and service crash logs.
-      - Repeated `prompt_injection_flags` -> recommend keeping AILI in offline/lan_only mode and verifying log source trust.
+      - Repeated `prompt_injection_flags` -> recommend keeping AIMR in offline/lan_only mode and verifying log source trust.
     - Returns report-compatible dict with `generated_at`, `source_report_count`, `analysis_mode: "deterministic_historical"`, `execution_allowed: False`, `recommendations: list[dict]`.
 
 ## Rules & Edge Cases

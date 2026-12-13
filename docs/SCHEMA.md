@@ -1,6 +1,6 @@
-# OPNsense AI Log Intelligence (`os-aili`) — JSON Schema Specification (`1.0`)
+# OPNsense AI Log Intelligence (`os-aimr`) — JSON Schema Specification (`1.0`)
 
-All structured artifacts produced by `os-aili` carry `"schema_version": "1.0"`.
+All structured artifacts produced by `os-aimr` carry `"schema_version": "1.0"`.
 Every LLM response is strictly validated against the Finding/Analysis contract before storage or display. No schema permits executable commands, tool calls, or automatic remediation fields.
 
 ## 1. Shared Finding Object
@@ -26,7 +26,7 @@ Every LLM response is strictly validated against the Finding/Analysis contract b
     "source_refs": [
       {
         "source": "audit",
-        "path": "/var/log/aili/sources/audit/audit_20261213.log",
+        "path": "/var/log/aimr/sources/audit/audit_20261213.log",
         "line_no": 42,
         "offset": 0,
         "timestamp": "2026-12-13T09:00:00+00:00",
@@ -40,7 +40,7 @@ Every LLM response is strictly validated against the Finding/Analysis contract b
 
 ## 2. Local Analysis Report
 
-Stored atomically as `{report_id}.json`, `{report_id}.txt`, and `{report_id}.html` (plus `latest.json`) under `/var/log/aili/{system,security,nginx,summary,recommendations,alerts,archive}/`.
+Stored atomically as `{report_id}.json`, `{report_id}.txt`, and `{report_id}.html` (plus `latest.json`) under `/var/log/aimr/{system,security,nginx,summary,recommendations,alerts,archive}/`.
 
 ```json
 {

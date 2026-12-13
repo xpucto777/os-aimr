@@ -1,30 +1,32 @@
-# OPNsense AI Log Intelligence (`os-aili`)
+# OPNsense AI Monitoring and Reporting (`os-aimr`)
+
+> **Independent Community Plugin Notice:** `os-aimr` is an independent community project and is **not** affiliated with, endorsed by, or officially supported by Deciso B.V. or the OPNsense Project. Always back up your OPNsense configuration and test on a non-production system first.
 
 A **strictly read-only** AI log monitoring, deterministic alerting, and evidence-backed reporting plugin for **OPNsense 26.7** (`FreeBSD 15.1`, `PHP 8.5`, `Python 3.13`, zero external Python dependencies).
 
 ## Architecture
 
 ```text
-OPNsense syslog-ng (s_all) --mirror 0640 root:_aili--> /var/log/aili/sources/
+OPNsense syslog-ng (s_all) --mirror 0640 root:_aimr--> /var/log/aimr/sources/
                                                                |
-                                                      [ailid.py as _aili]
+                                                      [aimrd.py as _aimr]
                                                                |
            +---------------------------------------------------+-------------------+
            v                                                   v                   v
   Deterministic Rules                                 Multi-Provider LLM      SQLite State
-  (always works offline)                              (guarded by egress)     /var/db/aili/
+  (always works offline)                              (guarded by egress)     /var/db/aimr/
            |                                                   |                   |
            +-----------------------+---------------------------+                   |
                                    v                                               v
-                       /var/log/aili/{security,system,nginx,                  Audit Trail
+                       /var/log/aimr/{security,system,nginx,                  Audit Trail
                         summary,alerts,recommendations,archive}/              audit.jsonl
 ```
 
 ## Quick Install (`.pkg`)
 
 ```sh
-pkg add -f os-aili-0.1.0.pkg
-configctl template reload OPNsense/Aili
+pkg add -f os-aimr-0.1.0.pkg
+configctl template reload OPNsense/Aimr
 ```
 
 Open **Services → AI Log Intelligence** in the OPNsense WebGUI (`https://192.168.30.1`).
@@ -49,6 +51,6 @@ Open **Services → AI Log Intelligence** in the OPNsense WebGUI (`https://192.1
 ## Uninstall
 
 ```sh
-pkg delete -y os-aili
+pkg delete -y os-aimr
 ```
-Historical reports under `/var/log/aili/` are preserved on uninstall. Core OPNsense logs, firewall rules, and `/conf/config.xml` are never modified.
+Historical reports under `/var/log/aimr/` are preserved on uninstall. Core OPNsense logs, firewall rules, and `/conf/config.xml` are never modified.

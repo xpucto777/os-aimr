@@ -1,0 +1,232 @@
+<model>
+    <mount>//OPNsense/Aimr</mount>
+    <version>1.1.0</version>
+    <description>OPNsense AI Log Intelligence (strictly read-only monitoring and reporting)</description>
+    <items>
+        <general>
+            <enabled type="BooleanField">
+                <Default>0</Default>
+                <Required>Y</Required>
+            </enabled>
+            <egress_mode type="OptionField">
+                <Default>offline</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <offline>Offline (block all outbound)</offline>
+                    <lan_only>LAN Only (RFC1918 allowlist)</lan_only>
+                    <restricted_external>Restricted External (explicit allowlist)</restricted_external>
+                </OptionValues>
+            </egress_mode>
+            <allowed_endpoints type="TextField">
+                <Default></Default>
+                <Required>N</Required>
+            </allowed_endpoints>
+            <ollama_url type="TextField">
+                <Default></Default>
+                <Required>N</Required>
+            </ollama_url>
+            <ollama_model type="TextField">
+                <Default>qwen2.5:7b</Default>
+                <Required>Y</Required>
+            </ollama_model>
+            <ollama_timeout type="IntegerField">
+                <Default>30</Default>
+                <MinimumValue>5</MinimumValue>
+                <MaximumValue>300</MaximumValue>
+                <Required>Y</Required>
+            </ollama_timeout>
+            <max_context_bytes type="IntegerField">
+                <Default>32768</Default>
+                <MinimumValue>4096</MinimumValue>
+                <MaximumValue>262144</MaximumValue>
+                <Required>Y</Required>
+            </max_context_bytes>
+            <retention_days type="IntegerField">
+                <Default>30</Default>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>365</MaximumValue>
+                <Required>Y</Required>
+            </retention_days>
+            <max_reports_per_category type="IntegerField">
+                <Default>200</Default>
+                <MinimumValue>10</MinimumValue>
+                <MaximumValue>5000</MaximumValue>
+                <Required>Y</Required>
+            </max_reports_per_category>
+            <disk_quota_mb type="IntegerField">
+                <Default>256</Default>
+                <MinimumValue>16</MinimumValue>
+                <MaximumValue>10240</MaximumValue>
+                <Required>Y</Required>
+            </disk_quota_mb>
+            <global_concurrency type="IntegerField">
+                <Default>2</Default>
+                <MinimumValue>1</MinimumValue>
+                <MaximumValue>8</MaximumValue>
+                <Required>Y</Required>
+            </global_concurrency>
+            <batch_size type="IntegerField">
+                <Default>500</Default>
+                <MinimumValue>50</MinimumValue>
+                <MaximumValue>5000</MaximumValue>
+                <Required>Y</Required>
+            </batch_size>
+        </general>
+        <sources>
+            <enable_system type="BooleanField"><Default>1</Default><Required>Y</Required></enable_system>
+            <enable_filter type="BooleanField"><Default>1</Default><Required>Y</Required></enable_filter>
+            <enable_audit type="BooleanField"><Default>1</Default><Required>Y</Required></enable_audit>
+            <enable_resolver type="BooleanField"><Default>1</Default><Required>Y</Required></enable_resolver>
+            <enable_configd type="BooleanField"><Default>1</Default><Required>Y</Required></enable_configd>
+            <enable_lighttpd type="BooleanField"><Default>1</Default><Required>Y</Required></enable_lighttpd>
+            <enable_suricata type="BooleanField"><Default>1</Default><Required>Y</Required></enable_suricata>
+            <enable_nginx type="BooleanField"><Default>1</Default><Required>Y</Required></enable_nginx>
+            <custom_nginx_path type="TextField"><Default></Default><Required>N</Required></custom_nginx_path>
+        </sources>
+        <schedules>
+            <collect_interval type="IntegerField"><Default>60</Default><MinimumValue>1</MinimumValue><MaximumValue>86400</MaximumValue><Required>Y</Required></collect_interval>
+            <collect_unit type="OptionField"><Default>seconds</Default><Required>Y</Required><OptionValues><seconds>Seconds</seconds><minutes>Minutes</minutes><hours>Hours</hours><days>Days</days></OptionValues></collect_unit>
+            <collect_overlap type="OptionField"><Default>skip</Default><Required>Y</Required><OptionValues><skip>Skip</skip><coalesce>Coalesce</coalesce><queue_one>Queue One</queue_one></OptionValues></collect_overlap>
+            <security_interval type="IntegerField"><Default>5</Default><MinimumValue>1</MinimumValue><MaximumValue>86400</MaximumValue><Required>Y</Required></security_interval>
+            <security_unit type="OptionField"><Default>minutes</Default><Required>Y</Required><OptionValues><seconds>Seconds</seconds><minutes>Minutes</minutes><hours>Hours</hours><days>Days</days></OptionValues></security_unit>
+            <security_overlap type="OptionField"><Default>skip</Default><Required>Y</Required><OptionValues><skip>Skip</skip><coalesce>Coalesce</coalesce><queue_one>Queue One</queue_one></OptionValues></security_overlap>
+            <security_llm_profile type="TextField"><Default></Default><Required>N</Required></security_llm_profile>
+            <system_interval type="IntegerField"><Default>5</Default><MinimumValue>1</MinimumValue><MaximumValue>86400</MaximumValue><Required>Y</Required></system_interval>
+            <system_unit type="OptionField"><Default>minutes</Default><Required>Y</Required><OptionValues><seconds>Seconds</seconds><minutes>Minutes</minutes><hours>Hours</hours><days>Days</days></OptionValues></system_unit>
+            <system_overlap type="OptionField"><Default>skip</Default><Required>Y</Required><OptionValues><skip>Skip</skip><coalesce>Coalesce</coalesce><queue_one>Queue One</queue_one></OptionValues></system_overlap>
+            <system_llm_profile type="TextField"><Default></Default><Required>N</Required></system_llm_profile>
+            <summary_interval type="IntegerField"><Default>15</Default><MinimumValue>1</MinimumValue><MaximumValue>86400</MaximumValue><Required>Y</Required></summary_interval>
+            <summary_unit type="OptionField"><Default>minutes</Default><Required>Y</Required><OptionValues><seconds>Seconds</seconds><minutes>Minutes</minutes><hours>Hours</hours><days>Days</days></OptionValues></summary_unit>
+            <summary_overlap type="OptionField"><Default>coalesce</Default><Required>Y</Required><OptionValues><skip>Skip</skip><coalesce>Coalesce</coalesce><queue_one>Queue One</queue_one></OptionValues></summary_overlap>
+            <summary_llm_profile type="TextField"><Default></Default><Required>N</Required></summary_llm_profile>
+            <recommendations_interval type="IntegerField"><Default>30</Default><MinimumValue>1</MinimumValue><MaximumValue>86400</MaximumValue><Required>Y</Required></recommendations_interval>
+            <recommendations_unit type="OptionField"><Default>minutes</Default><Required>Y</Required><OptionValues><seconds>Seconds</seconds><minutes>Minutes</minutes><hours>Hours</hours><days>Days</days></OptionValues></recommendations_unit>
+            <recommendations_overlap type="OptionField"><Default>coalesce</Default><Required>Y</Required><OptionValues><skip>Skip</skip><coalesce>Coalesce</coalesce><queue_one>Queue One</queue_one></OptionValues></recommendations_overlap>
+        </schedules>
+        <llm>
+            <provider type="OptionField">
+                <Default>ollama</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <ollama>Ollama (Local / LAN)</ollama>
+                    <openai_compat>OpenAI-Compatible / Relay (OpenAI, Qwen, DeepSeek, Mistral, xAI)</openai_compat>
+                    <gemini>Google Gemini REST</gemini>
+                    <anthropic>Anthropic Messages API</anthropic>
+                </OptionValues>
+            </provider>
+            <base_url type="TextField"><Default></Default><Required>N</Required></base_url>
+            <model type="TextField"><Default>qwen2.5:7b</Default><Required>N</Required></model>
+            <api_key type="TextField"><Default></Default><Required>N</Required></api_key>
+            <temperature type="TextField"><Default>0.1</Default><Required>N</Required></temperature>
+            <max_tokens type="IntegerField"><Default>1024</Default><MinimumValue>64</MinimumValue><MaximumValue>8192</MaximumValue><Required>Y</Required></max_tokens>
+            <timeout_seconds type="IntegerField"><Default>30</Default><MinimumValue>3</MinimumValue><MaximumValue>300</MaximumValue><Required>Y</Required></timeout_seconds>
+        </llm>
+        <prompts>
+            <environment_context type="TextField"><Default>Optional local environment notes: describe trusted admin/backup IPs, VLAN subnets, expected services, or known benign traffic to reduce false positives.</Default><Required>N</Required></environment_context>
+            <system_prompt type="TextField"><Default>Analyze OPNsense system, kernel, Unbound DNS, DHCP/Kea, gateway, and configd logs. Highlight service crashes, repeated daemon restarts, DNS resolution errors, gateway flaps, time-sync anomalies, and hardware/storage warnings. Cite concrete log timestamps and source refs.</Default><Required>N</Required></system_prompt>
+            <security_prompt type="TextField"><Default>Analyze OPNsense firewall filter, audit/authentication, Suricata IDS/IPS, and VPN logs. Focus on brute-force SSH/WebGUI bursts, port scans, blocked lateral movement, high-severity IDS/IPS alerts, privilege changes, and anomalous outbound connections. Distinguish observed facts from hypotheses.</Default><Required>N</Required></security_prompt>
+            <nginx_prompt type="TextField"><Default>Analyze Nginx reverse-proxy access and error logs. Focus on HTTP 4xx/5xx spikes, path traversal, SQLi/XSS probes, credential stuffing, automated scanner user-agents, and upstream timeout/connection errors. Summarize offending client IPs and URIs.</Default><Required>N</Required></nginx_prompt>
+            <summary_prompt type="TextField"><Default>Produce a concise executive rollup combining system health, security posture, and notable trends from the provided events (used for 6-hour, daily, and weekly summaries). Prioritize actionable findings and clearly note any missing sources or reduced visibility.</Default><Required>N</Required></summary_prompt>
+            <recommendation_prompt type="TextField"><Default>Analyze recurring findings from prior reports ONLY to propose evidence-backed, human-review-only remediation guidance. For each suggestion note expected benefit, potential risk or side effect, and how an administrator should manually validate the change before finalizing.</Default><Required>N</Required></recommendation_prompt>
+            <critical_alert_prompt type="TextField"><Default>Provide a brief, factual explanation of this immediate deterministic alert and suggest 1-3 concrete, read-only investigation steps an administrator should check first in the OPNsense WebGUI or logs.</Default><Required>N</Required></critical_alert_prompt>
+        </prompts>
+        <email>
+            <enabled type="BooleanField"><Default>0</Default><Required>Y</Required></enabled>
+            <mode type="OptionField">
+                <Default>local_postfix</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <local_postfix>Local Postfix (127.0.0.1)</local_postfix>
+                    <external_smtp>External / LAN SMTP Relay</external_smtp>
+                    <authenticated_smtp>Authenticated SMTP (STARTTLS/SMTPS)</authenticated_smtp>
+                </OptionValues>
+            </mode>
+            <host type="TextField"><Default>127.0.0.1</Default><Required>N</Required></host>
+            <port type="IntegerField"><Default>25</Default><MinimumValue>1</MinimumValue><MaximumValue>65535</MaximumValue><Required>Y</Required></port>
+            <tls_mode type="OptionField">
+                <Default>none</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <none>None</none>
+                    <starttls>STARTTLS</starttls>
+                    <smtps>SMTPS (TLS)</smtps>
+                </OptionValues>
+            </tls_mode>
+            <username type="TextField"><Default></Default><Required>N</Required></username>
+            <password type="TextField"><Default></Default><Required>N</Required></password>
+            <sender type="TextField"><Default>aimr@localhost</Default><Required>N</Required></sender>
+            <recipients type="TextField"><Default></Default><Required>N</Required></recipients>
+            <allow_local_postfix_offline type="BooleanField"><Default>0</Default><Required>Y</Required></allow_local_postfix_offline>
+        </email>
+        <whatsapp>
+            <enabled type="BooleanField"><Default>0</Default><Required>Y</Required></enabled>
+            <api_base_url type="TextField"><Default>https://graph.facebook.com/v27.0</Default><Required>N</Required></api_base_url>
+            <waba_id type="TextField"><Default></Default><Required>N</Required></waba_id>
+            <phone_number_id type="TextField"><Default></Default><Required>N</Required></phone_number_id>
+            <access_token type="TextField"><Default></Default><Required>N</Required></access_token>
+            <recipient_numbers type="TextField"><Default></Default><Required>N</Required></recipient_numbers>
+            <template_name type="TextField"><Default>hello_world</Default><Required>N</Required></template_name>
+            <template_language type="TextField"><Default>en_US</Default><Required>N</Required></template_language>
+        </whatsapp>
+        <telegram>
+            <enabled type="BooleanField"><Default>0</Default><Required>Y</Required></enabled>
+            <bot_token type="TextField"><Default></Default><Required>N</Required></bot_token>
+            <chat_ids type="TextField"><Default></Default><Required>N</Required></chat_ids>
+            <api_base_url type="TextField"><Default>https://api.telegram.org</Default><Required>N</Required></api_base_url>
+            <parse_mode type="OptionField">
+                <Default>HTML</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <HTML>HTML (escaped)</HTML>
+                    <plain>Plain Text</plain>
+                </OptionValues>
+            </parse_mode>
+            <disable_notification type="BooleanField"><Default>0</Default><Required>Y</Required></disable_notification>
+        </telegram>
+        <viber>
+            <enabled type="BooleanField"><Default>0</Default><Required>Y</Required></enabled>
+            <auth_token type="TextField"><Default></Default><Required>N</Required></auth_token>
+            <sender_name type="TextField"><Default>OPNsense AIMR</Default><Required>N</Required></sender_name>
+            <receiver_ids type="TextField"><Default></Default><Required>N</Required></receiver_ids>
+            <api_base_url type="TextField"><Default>https://chatapi.viber.com</Default><Required>N</Required></api_base_url>
+        </viber>
+        <routing>
+            <system_email type="BooleanField"><Default>0</Default><Required>Y</Required></system_email>
+            <system_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></system_whatsapp>
+            <system_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></system_telegram>
+            <system_viber type="BooleanField"><Default>0</Default><Required>Y</Required></system_viber>
+            <security_email type="BooleanField"><Default>0</Default><Required>Y</Required></security_email>
+            <security_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></security_whatsapp>
+            <security_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></security_telegram>
+            <security_viber type="BooleanField"><Default>0</Default><Required>Y</Required></security_viber>
+            <nginx_email type="BooleanField"><Default>0</Default><Required>Y</Required></nginx_email>
+            <nginx_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></nginx_whatsapp>
+            <nginx_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></nginx_telegram>
+            <nginx_viber type="BooleanField"><Default>0</Default><Required>Y</Required></nginx_viber>
+            <summary_system_email type="BooleanField"><Default>0</Default><Required>Y</Required></summary_system_email>
+            <summary_system_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></summary_system_whatsapp>
+            <summary_system_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></summary_system_telegram>
+            <summary_system_viber type="BooleanField"><Default>0</Default><Required>Y</Required></summary_system_viber>
+            <summary_security_email type="BooleanField"><Default>0</Default><Required>Y</Required></summary_security_email>
+            <summary_security_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></summary_security_whatsapp>
+            <summary_security_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></summary_security_telegram>
+            <summary_security_viber type="BooleanField"><Default>0</Default><Required>Y</Required></summary_security_viber>
+            <daily_email type="BooleanField"><Default>0</Default><Required>Y</Required></daily_email>
+            <daily_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></daily_whatsapp>
+            <daily_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></daily_telegram>
+            <daily_viber type="BooleanField"><Default>0</Default><Required>Y</Required></daily_viber>
+            <weekly_email type="BooleanField"><Default>0</Default><Required>Y</Required></weekly_email>
+            <weekly_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></weekly_whatsapp>
+            <weekly_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></weekly_telegram>
+            <weekly_viber type="BooleanField"><Default>0</Default><Required>Y</Required></weekly_viber>
+            <recommendations_email type="BooleanField"><Default>0</Default><Required>Y</Required></recommendations_email>
+            <recommendations_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></recommendations_whatsapp>
+            <recommendations_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></recommendations_telegram>
+            <recommendations_viber type="BooleanField"><Default>0</Default><Required>Y</Required></recommendations_viber>
+            <critical_alerts_email type="BooleanField"><Default>0</Default><Required>Y</Required></critical_alerts_email>
+            <critical_alerts_whatsapp type="BooleanField"><Default>0</Default><Required>Y</Required></critical_alerts_whatsapp>
+            <critical_alerts_telegram type="BooleanField"><Default>0</Default><Required>Y</Required></critical_alerts_telegram>
+            <critical_alerts_viber type="BooleanField"><Default>0</Default><Required>Y</Required></critical_alerts_viber>
+        </routing>
+    </items>
+</model>
