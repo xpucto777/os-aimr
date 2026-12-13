@@ -3,5 +3,5 @@ aili_enable="YES"
 {% else %}
 aili_enable="NO"
 {% endif %}
-aili_user="_aili"
+aili_daemon_user="_aili"
 aili_config="/usr/local/etc/aili/aili.conf"
