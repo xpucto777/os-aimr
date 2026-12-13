@@ -1,0 +1,26 @@
+<form>
+    <field><id>aili.email.enabled</id><label>Enable Email Notifications</label><type>checkbox</type></field>
+    <field><id>aili.email.mode</id><label>Email Mode</label><type>dropdown</type></field>
+    <field><id>aili.email.host</id><label>SMTP Host</label><type>text</type></field>
+    <field><id>aili.email.port</id><label>SMTP Port</label><type>text</type></field>
+    <field><id>aili.email.tls_mode</id><label>TLS Mode</label><type>dropdown</type></field>
+    <field><id>aili.email.username</id><label>SMTP Username</label><type>text</type></field>
+    <field><id>aili.email.password</id><label>SMTP Password (masked, stored in secrets.env)</label><type>password</type></field>
+    <field><id>aili.email.sender</id><label>Sender Address</label><type>text</type></field>
+    <field><id>aili.email.recipients</id><label>Recipients (comma-separated)</label><type>text</type></field>
+    <field><id>aili.email.allow_local_postfix_offline</id><label>Allow 127.0.0.1 Postfix in Offline Mode</label><type>checkbox</type></field>
+    <field><id>aili.whatsapp.enabled</id><label>Enable WhatsApp Business Cloud API</label><type>checkbox</type></field>
+    <field><id>aili.whatsapp.api_base_url</id><label>WhatsApp API Base URL (Meta or LAN Relay)</label><type>text</type></field>
+    <field><id>aili.whatsapp.waba_id</id><label>WABA ID</label><type>text</type></field>
+    <field><id>aili.whatsapp.phone_number_id</id><label>Phone Number ID</label><type>text</type></field>
+    <field><id>aili.whatsapp.access_token</id><label>Access Token (masked, stored in secrets.env)</label><type>password</type></field>
+    <field><id>aili.whatsapp.recipient_numbers</id><label>Recipient Numbers (comma-separated E.164)</label><type>text</type></field>
+    <field><id>aili.whatsapp.template_name</id><label>Template Name</label><type>text</type></field>
+    <field><id>aili.whatsapp.template_language</id><label>Template Language</label><type>text</type></field>
+    <field><id>aili.routing.critical_alerts_email</id><label>Routing: Critical Alerts → Email</label><type>dropdown</type></field>
+    <field><id>aili.routing.critical_alerts_whatsapp</id><label>Routing: Critical Alerts → WhatsApp</label><type>dropdown</type></field>
+    <field><id>aili.routing.security_email</id><label>Routing: Security Reports → Email</label><type>dropdown</type></field>
+    <field><id>aili.routing.security_whatsapp</id><label>Routing: Security Reports → WhatsApp</label><type>dropdown</type></field>
+    <field><id>aili.routing.summary_email</id><label>Routing: Summary Reports → Email</label><type>dropdown</type></field>
+    <field><id>aili.routing.summary_whatsapp</id><label>Routing: Summary Reports → WhatsApp</label><type>dropdown</type></field>
+</form>

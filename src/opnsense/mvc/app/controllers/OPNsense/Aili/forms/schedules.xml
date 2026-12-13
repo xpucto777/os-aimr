@@ -1,0 +1,17 @@
+<form>
+    <field><id>aili.schedules.collect_interval</id><label>Collect Interval</label><type>text</type></field>
+    <field><id>aili.schedules.collect_unit</id><label>Collect Unit</label><type>dropdown</type></field>
+    <field><id>aili.schedules.collect_overlap</id><label>Collect Overlap Policy</label><type>dropdown</type></field>
+    <field><id>aili.schedules.security_interval</id><label>Security Report Interval</label><type>text</type></field>
+    <field><id>aili.schedules.security_unit</id><label>Security Report Unit</label><type>dropdown</type></field>
+    <field><id>aili.schedules.security_overlap</id><label>Security Overlap Policy</label><type>dropdown</type></field>
+    <field><id>aili.schedules.system_interval</id><label>System Report Interval</label><type>text</type></field>
+    <field><id>aili.schedules.system_unit</id><label>System Report Unit</label><type>dropdown</type></field>
+    <field><id>aili.schedules.system_overlap</id><label>System Overlap Policy</label><type>dropdown</type></field>
+    <field><id>aili.schedules.summary_interval</id><label>Summary Report Interval</label><type>text</type></field>
+    <field><id>aili.schedules.summary_unit</id><label>Summary Report Unit</label><type>dropdown</type></field>
+    <field><id>aili.schedules.summary_overlap</id><label>Summary Overlap Policy</label><type>dropdown</type></field>
+    <field><id>aili.schedules.recommendations_interval</id><label>Recommendations Interval</label><type>text</type></field>
+    <field><id>aili.schedules.recommendations_unit</id><label>Recommendations Unit</label><type>dropdown</type></field>
+    <field><id>aili.schedules.recommendations_overlap</id><label>Recommendations Overlap Policy</label><type>dropdown</type></field>
+</form>

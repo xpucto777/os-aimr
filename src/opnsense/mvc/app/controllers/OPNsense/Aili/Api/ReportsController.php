@@ -6,7 +6,7 @@ use OPNsense\Base\ApiControllerBase;
 use OPNsense\Core\Backend;
 
 /**
- * Read-only API controller for AILI reports and daemon status.
+ * Read-only API controller for AILI reports, events, audit trail, and recommendation review status.
  */
 class ReportsController extends ApiControllerBase
 {
@@ -20,6 +20,7 @@ class ReportsController extends ApiControllerBase
     ];
 
     private const ALLOWED_FORMATS = ['json', 'txt', 'html'];
+    private const ALLOWED_REC_STATUSES = ['new', 'recurring', 'acknowledged', 'resolved', 'no_longer_observed'];
 
     public function statusAction(): array
     {
@@ -27,6 +28,47 @@ class ReportsController extends ApiControllerBase
         $raw = trim((string)$backend->configdRun('aili status'));
         $decoded = json_decode($raw, true);
         return is_array($decoded) ? $decoded : ['running' => false, 'raw' => $raw];
+    }
+
+    public function diskUsageAction(): array
+    {
+        $backend = new Backend();
+        $raw = trim((string)$backend->configdRun('aili disk-usage'));
+        $decoded = json_decode($raw, true);
+        return is_array($decoded) ? $decoded : ['total_bytes' => 0, 'total_mb' => 0];
+    }
+
+    public function eventsAction(): array
+    {
+        $backend = new Backend();
+        $raw = trim((string)$backend->configdRun('aili events'));
+        $decoded = json_decode($raw, true);
+        return is_array($decoded) ? $decoded : ['alerts' => [], 'notifications' => []];
+    }
+
+    public function auditAction(): array
+    {
+        $backend = new Backend();
+        $raw = trim((string)$backend->configdRun('aili audit'));
+        $decoded = json_decode($raw, true);
+        return is_array($decoded) ? $decoded : ['entries' => []];
+    }
+
+    public function recStatusAction(string $recId = '', string $status = ''): array
+    {
+        if (!$this->request->isPost()) {
+            return ['error' => 'POST required'];
+        }
+        if (!preg_match('/^rec_[A-Fa-f0-9]{8,32}$/', $recId)) {
+            return ['error' => 'invalid recommendation id'];
+        }
+        if (!in_array($status, self::ALLOWED_REC_STATUSES, true)) {
+            return ['error' => 'invalid status'];
+        }
+        $backend = new Backend();
+        $raw = trim((string)$backend->configdRun("aili rec-status {$recId} {$status}"));
+        $decoded = json_decode($raw, true);
+        return is_array($decoded) ? $decoded : ['error' => $raw];
     }
 
     public function listAction(string $category = 'summary', int $limit = 50): array

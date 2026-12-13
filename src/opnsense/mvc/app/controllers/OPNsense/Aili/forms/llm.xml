@@ -1,0 +1,9 @@
+<form>
+    <field><id>aili.llm.provider</id><label>Provider Type</label><type>dropdown</type></field>
+    <field><id>aili.llm.base_url</id><label>Provider Base URL</label><type>text</type><help>e.g. http://192.168.10.70:11434 (Ollama) or https://api.openai.com (OpenAI-compatible).</help></field>
+    <field><id>aili.llm.model</id><label>Model Name</label><type>text</type></field>
+    <field><id>aili.llm.api_key</id><label>API Key (masked, stored in secrets.env)</label><type>password</type></field>
+    <field><id>aili.llm.temperature</id><label>Temperature</label><type>text</type></field>
+    <field><id>aili.llm.max_tokens</id><label>Max Output Tokens</label><type>text</type></field>
+    <field><id>aili.llm.timeout_seconds</id><label>Timeout (seconds)</label><type>text</type></field>
+</form>

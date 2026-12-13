@@ -1,0 +1,11 @@
+<form>
+    <field><id>aili.sources.enable_system</id><label>System Log (mirrored read-only)</label><type>checkbox</type></field>
+    <field><id>aili.sources.enable_filter</id><label>Firewall Filter Log (mirrored read-only)</label><type>checkbox</type></field>
+    <field><id>aili.sources.enable_audit</id><label>Audit / Auth Log (mirrored read-only)</label><type>checkbox</type></field>
+    <field><id>aili.sources.enable_resolver</id><label>Unbound Resolver Log (mirrored read-only)</label><type>checkbox</type></field>
+    <field><id>aili.sources.enable_configd</id><label>Configd Log (mirrored read-only)</label><type>checkbox</type></field>
+    <field><id>aili.sources.enable_lighttpd</id><label>Lighttpd WebGUI Log (mirrored read-only)</label><type>checkbox</type></field>
+    <field><id>aili.sources.enable_suricata</id><label>Suricata eve.json (optional)</label><type>checkbox</type></field>
+    <field><id>aili.sources.enable_nginx</id><label>Nginx Access Log (optional)</label><type>checkbox</type></field>
+    <field><id>aili.sources.custom_nginx_path</id><label>Custom Nginx Log Path</label><type>text</type><help>Optional read-only path (e.g. /var/log/nginx/access.log).</help></field>
+</form>

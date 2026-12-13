@@ -18,6 +18,11 @@ class IndexController extends \OPNsense\Base\IndexController
         $this->view->pick('OPNsense/Aili/reports');
     }
 
+    public function eventsAction(): void
+    {
+        $this->view->pick('OPNsense/Aili/events');
+    }
+
     public function recommendationsAction(): void
     {
         $this->view->pick('OPNsense/Aili/recommendations');
@@ -26,6 +31,10 @@ class IndexController extends \OPNsense\Base\IndexController
     public function settingsAction(): void
     {
         $this->view->formGeneralSettings = $this->getForm('general');
+        $this->view->formSourcesSettings = $this->getForm('sources');
+        $this->view->formSchedulesSettings = $this->getForm('schedules');
+        $this->view->formLlmSettings = $this->getForm('llm');
+        $this->view->formNotificationsSettings = $this->getForm('notifications');
         $this->view->pick('OPNsense/Aili/settings');
     }
 }
