@@ -1,4 +1,4 @@
-"""Strict JSON schema validation for untrusted LLM outputs (pure stdlib)."""
+"""Strict JSON schema validation for untrusted LLM outputs (Schema 1.0)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,14 @@ import json
 MAX_LLM_RESPONSE_BYTES = 65536
 _ALLOWED_SEVERITIES = {"info", "low", "medium", "high", "critical"}
 _REQUIRED_TOP_KEYS = {"summary", "severity", "findings", "recommendations"}
-_FORBIDDEN_KEYS = {"tools", "tool_calls", "function_call", "command"}
+_FORBIDDEN_KEYS = {
+    "tools",
+    "tool_calls",
+    "function_call",
+    "command",
+    "shell",
+    "auto_execute",
+}
 _FINDING_KEYS = {"title", "detail", "confidence", "evidence_refs"}
 
 
@@ -27,7 +34,7 @@ def _check_forbidden_keys(obj: object) -> None:
 
 
 def validate_analysis_json(raw_text: str) -> dict:
-    """Validate *raw_text* against the strict AILI analysis JSON schema."""
+    """Validate *raw_text* against the strict AILI LLM analysis JSON schema."""
     if not isinstance(raw_text, str) or not raw_text.strip():
         raise SchemaValidationError("empty LLM response")
 
