@@ -11,15 +11,53 @@ try:
     from ..egress_guard import EgressBlockedError, EgressGuard
 except ImportError:
     from egress_guard import EgressBlockedError, EgressGuard
+
+from .base import LLMError, LLMProfile, LLMProvider
 from .schema_validator import MAX_LLM_RESPONSE_BYTES, SchemaValidationError, validate_analysis_json
 
 
-class OllamaError(RuntimeError):
-    """Raised on any egress block, network, HTTP, size, or schema failure."""
+class OllamaError(LLMError):
+    """Backward-compatible Ollama exception."""
+
+
+class OllamaProvider(LLMProvider):
+    """Ollama /api/chat adapter with strict JSON format and zero tool calling."""
+
+    def _build_request(self, system_prompt: str, user_prompt: str) -> tuple[str, dict[str, str], dict]:
+        base = self.profile.base_url.rstrip("/")
+        if not base:
+            raise LLMError("Ollama base_url is not configured")
+        headers: dict[str, str] = {}
+        if self.profile.api_key:
+            hdr_name = self.profile.auth_header or "Authorization"
+            headers[hdr_name] = (
+                f"Bearer {self.profile.api_key}"
+                if hdr_name.lower() == "authorization" and not self.profile.api_key.lower().startswith("bearer ")
+                else self.profile.api_key
+            )
+        payload = {
+            "model": self.profile.model,
+            "stream": False,
+            "format": "json",
+            "options": {"temperature": self.profile.temperature, "num_predict": self.profile.max_tokens},
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+        }
+        return f"{base}/api/chat", headers, payload
+
+    def _extract_content(self, envelope: dict) -> str:
+        message = envelope.get("message")
+        if not isinstance(message, dict) or "content" not in message:
+            raise LLMError("Ollama envelope missing message.content")
+        if message.get("tool_calls"):
+            raise LLMError("Ollama returned forbidden tool_calls")
+        return str(message["content"])
 
 
 class OllamaClient:
-    """Strictly read-only Ollama client with zero tool/function calling."""
+    """Strictly read-only Ollama client (preserved for Stage 1-6 compatibility)."""
 
     def __init__(
         self,
@@ -41,7 +79,6 @@ class OllamaClient:
         return f"{self.base_url}{path}"
 
     def health_check(self) -> tuple[bool, str]:
-        """Check Ollama availability via /api/tags, respecting EgressGuard."""
         try:
             endpoint = self._endpoint("/api/tags")
             self.egress_guard.validate_url(endpoint)
@@ -59,7 +96,6 @@ class OllamaClient:
             return False, f"unreachable: {exc}"
 
     def analyze(self, system_prompt: str, user_prompt: str) -> dict:
-        """Send a bounded non-streaming chat request with zero tools and validate JSON."""
         endpoint = self._endpoint("/api/chat")
         try:
             self.egress_guard.validate_url(endpoint)
@@ -105,7 +141,7 @@ class OllamaClient:
         if not isinstance(message, dict) or "content" not in message:
             raise OllamaError("Ollama envelope missing message.content")
 
-        if "tool_calls" in message and message["tool_calls"]:
+        if message.get("tool_calls"):
             raise OllamaError("Ollama returned forbidden tool_calls")
 
         try:
