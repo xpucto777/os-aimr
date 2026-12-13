@@ -20,7 +20,7 @@ load_rc_config "${name}"
 pidfile="${aili_pidfile}"
 procname="/usr/local/bin/python3"
 command="/usr/sbin/daemon"
-command_args="-f -u ${aili_user} -p ${pidfile} -t aili /usr/local/bin/python3 /usr/local/opnsense/scripts/OPNsense/Aili/ailid.py --config ${aili_config}"
+command_args="-f -u ${aili_user} -p ${pidfile} -t aili -o /var/db/aili/daemon.log /usr/local/bin/python3 /usr/local/opnsense/scripts/OPNsense/Aili/ailid.py --config ${aili_config}"
 start_precmd="aili_prestart"
 
 aili_prestart()
@@ -31,6 +31,9 @@ aili_prestart()
     done
     chown -R "${aili_user}:${aili_user}" /var/db/aili
     chmod 0750 /var/db/aili
+    touch "${pidfile}" /var/db/aili/daemon.log
+    chown "${aili_user}:${aili_user}" "${pidfile}" /var/db/aili/daemon.log
+    chmod 0640 "${pidfile}" /var/db/aili/daemon.log
     for cat in system security nginx summary recommendations alerts archive; do
         chown -R "${aili_user}:${aili_user}" "/var/log/aili/${cat}"
         chmod 0750 "/var/log/aili/${cat}"
