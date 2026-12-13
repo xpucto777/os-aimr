@@ -1,0 +1,60 @@
+name: Deploy os-aimr pkg repository to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Pages site directory
+        run: |
+          mkdir -p _site
+          tar -C _site -xzf dist/os-aimr-repo-FreeBSD-15-amd64.tar.gz
+          cp repo/os-aimr.conf _site/os-aimr.conf
+          cat > _site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head><meta charset="utf-8"><title>os-aimr OPNsense pkg Repository</title></head>
+          <body style="font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;">
+            <h1>os-aimr — OPNsense pkg Repository</h1>
+            <p>Read-only AI Monitoring and Reporting plugin for OPNsense 26.7 (<code>FreeBSD:15:amd64</code>).</p>
+            <p><strong>Independent community plugin</strong> — not affiliated with or officially supported by Deciso B.V. or the OPNsense Project.</p>
+            <h2>Quick Install</h2>
+            <pre style="background:#f5f5f5;padding:1rem;overflow-x:auto;">fetch -o /usr/local/etc/pkg/repos/os-aimr.conf \
+            https://xpucto777.github.io/os-aimr/os-aimr.conf
+          pkg update -f
+          pkg search os-aimr
+          pkg install os-aimr</pre>
+            <p>Source &amp; documentation: <a href="https://github.com/xpucto777/os-aimr">https://github.com/xpucto777/os-aimr</a></p>
+          </body>
+          </html>
+          HTML
+          ls -la _site _site/FreeBSD:15:amd64
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

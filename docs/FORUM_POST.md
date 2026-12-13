@@ -18,7 +18,7 @@ I am sharing an early-tester release of **`os-aimr`** (**AI Monitoring and Repor
 
 ```sh
 fetch -o /usr/local/etc/pkg/repos/os-aimr.conf \
-  https://<GITHUB_USER>.github.io/os-aimr/os-aimr.conf
+  https://xpucto777.github.io/os-aimr/os-aimr.conf
 pkg update -f
 pkg search os-aimr
 pkg install os-aimr
@@ -33,7 +33,7 @@ rm -f /usr/local/etc/pkg/repos/os-aimr.conf
 ```
 
 ### Links & Transparency
-- **GitHub Repository:** `https://github.com/<GITHUB_USER>/os-aimr`
+- **GitHub Repository:** `https://github.com/xpucto777/os-aimr`
 - **Upstream Proposal Issue:** *(link to `opnsense/plugins` issue once posted)*
 - **AI Tooling Disclosure:** Developed with assistance from **Google Gemini** inside **Antigravity**, tested on a live OPNsense 26.7 (`FreeBSD 15.1-RELEASE-p1`) VM with 79 automated unit tests and full `.pkg` install/run/uninstall/reinstall verification.
 

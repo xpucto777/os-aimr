@@ -32,8 +32,9 @@ Given the `CONTRIBUTING.md` note on initial codebase size, I would appreciate gu
 This plugin was developed with assistance from **Google Gemini** inside **Antigravity** (Google DeepMind agentic coding IDE), with all code, security boundaries, and live OPNsense 26.7 `.pkg` lifecycle tests reviewed and verified on a dedicated FreeBSD 15.1 / OPNsense 26.7 VM.
 
 ### Standalone Repository & Test Package
-- Repository: `https://github.com/<GITHUB_USER>/os-aimr` (pending publish)
-- Release `v0.1.0`: `os-aimr-0.1.0.pkg` (`FreeBSD:15:amd64`, verified `pkg add`, `service aimr onestart/status/onestop`, `_aimr` isolation, `pkg delete`, and native `pkg repo` + `pkg search os-aimr`)
+- Repository: https://github.com/xpucto777/os-aimr
+- Release `v0.1.0`: https://github.com/xpucto777/os-aimr/releases/tag/v0.1.0 (`os-aimr-0.1.0.pkg`, `FreeBSD:15:amd64`, verified `pkg add`, `service aimr onestart/status/onestop`, `_aimr` isolation, `pkg delete`, and native `pkg repo` + `pkg search os-aimr`)
+- Early-tester `pkg` repo config: https://xpucto777.github.io/os-aimr/os-aimr.conf
 
 ### Maintenance Commitment
 I am committed to maintaining `os-aimr`, responding to review feedback, and keeping compatibility with current OPNsense releases.
